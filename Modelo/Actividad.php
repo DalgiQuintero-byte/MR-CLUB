@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/../confing/conexion.php';
+require_once __DIR__ . '/../Config/conexion.php';
 
 class Actividad{
     private $conexion;
@@ -38,14 +38,15 @@ class Actividad{
             ":fechaEvento" => $datos['fechaEvento'],
             ":municipio" => $datos['municipio'],
             ":totalRecaudado" => $datos['totalRecaudado'],
-            ":idAdtividad" => $datos['idAdtividad']
+            ":idActividad" => $datos['idActividad']
            ])
+           
           if ($consulta->rowCount() > 0){
             return true;
           }
 
           $verificar = $this->conexion->prepare("SELECT 1 FROM actividades WHERE idAdtividad =:idAdtividad");
-           $verificar->execute([':idAdtividad' => $datos['idAdtividad']]);
+          $verificar->execute([':idAdtividad' => $datos['idAdtividad']]);
 
            return (bool)$->verificar->fetchcolum(); //Retorna true si el registro existe, false si no
         }

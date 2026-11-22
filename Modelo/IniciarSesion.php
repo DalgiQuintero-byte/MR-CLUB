@@ -31,10 +31,10 @@ try{
 
     if(!$asociado || empty($asociado['contrasena']) || !password_verify($contraseña, $asociado['contrasena'])){
         http_response_code(401);
-        throw new Exception("Email o conyraseña incorrectos.");
+        throw new Exception("Email o contraseña incorrectos.");
     }
 
-    $_SESSION["rol"] = strtolower($asociado['rol'] ?? 'asociado'); 
+    $_SESSION["rol"] = strtolower($asociado['rol']); 
     $_SESSION["documento"] = $asociado['documento'];
 
     echo json_encode([
@@ -44,17 +44,16 @@ try{
     ]);
 
 } catch (PDOException $e) {
-    http_response_code(500);
-    $errorMenssage = "error: " . $e->getMessage();
+    $errorMenssage = "error:" . $e->getMessage();
     echo json_encode([
         "success" => false,
         "mensaje" => $errorMenssage
     ]); 
 
 } catch (Exception $e) {
-    http_response_code(400);
     echo json_encode([
         "success" => false, 
         "mensaje" => $e->getMessage()
     ]);
+
 }

@@ -21,7 +21,7 @@ async function solicitarApi(metodo, datos) {
     const resultado = await respuesta.json();
 
     if (respuesta.status === 401) {
-        window.location.href = "login.html";
+        window.location.href = "Login.html";
     }
 
     if (!respuesta.ok || !resultado.success) {
@@ -36,9 +36,10 @@ async function cargarActividades() {
         const resultado = await solicitarApi("GET");
 
         esAdministrador = resultado.rol === "admin";
-        configuardarAcciones();
+        configurarAcciones();
 
-        actividades = resultado.activodades;
+        actividades = resultado.actividades;
+        mostrarActividades();
     } catch (error) {
         alert("Error al cargar las actividades: " + error.message);
     }

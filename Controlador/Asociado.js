@@ -1,41 +1,51 @@
-const formAsociado = document.getElementById("FormularioAsociado");
+const formAsociado = document.getElementById("FormularioRegistro");
 
-    formAsociado.addEventListener("submit", async function (event) {
-        //Evitar que se envie el formulario por defecto//
-        event.preventDefault();
+    formAsociado.addEventListener('submit', async function (event) {
+        alert("Formulario enviado"); //Muestra un alert cuando se envia el formulario
 
-        const botonGuardar = formAsociado.querySelector("button[type='submit']"); //Algo para que el usuario vea la vista//
-        
+// Evita recargar la pagina al enviar el formulario       
+event.preventDefault();
+
+
+        const botonGuardar = formAsociado.querySelector('button[type="submit"]'); 
         /*Lee los datos del formulario y los convierte en un objeto*/
         const asociado = Object.fromEntries(new FormData(formAsociado).entries());
+        alert(JSON.stringify(asociado));//Muestra los datos del formulario en un alert para depuración
 
-        if(asociado.contrasena !== asociado.ConfirmarContraseña){
-            document.getElementById("MensajeRegistro").textContent = "Las contraseñas no coinciden";
-            document.getElementById("MensajeRegistro").dataset.tipo="error";
+        if(asociado.contraseña !== asociado.ConfirmarContraseña){
+            document.getElementById('MensajeRegistro').textContent = "Las contraseñas no coinciden.";
             return;
         }
-        delete asociado.ConfirmarContraseña; /*Elimina la propiedad confirmarContraseña del objeto asociado*/
 
-        botonGuardar.disabled = true; /*Desactiva el boton guardar para evitar que se envie varias veces el formulario*/
+        delete asociado.ConfirmarContraseña; /*Elimina el campo de  confirmarContraseña antes de enviarlo al servidor*/
+
+        botonGuardar.disabled = true; /*Desabilitar el botón miestras se procesa la solicitud*/
          
         try{
-            const respuesta = await fetch(formAsociado.action,{method:'POST',headers:{'Content-Type': 'application/json'},body:JSON.stringify(asociado)});
-            /*Pasar la respuesta json a un objeto de JavaScript*/
-            const resultado = await respuesta.json();
             
-            document.getElementById("MensajeRegistro").textContent = "Guardardo correctamente";
-            document.getElementById("MensajeRegistro").dataset.tipo="";
-            document.getElementById("MensajeRegistro").textContent = resultado.mensaje;
+            document.getElementById("MensajeRegistro").textContent = "Guardando...";
+            document.getElementById("MensajeRegistro").dataset.tipo= '';
+            
+            
+            const respuesta = await fetch(formAsociado.getAttribute('action'), {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(asociado)
+            });
 
+            //pasar la respuesta a json a un objeto de js 
+            const resultado = await respuesta.json();
+
+            document.getElementById('MensajeRegistro').textContent = resultado.mensaje;
 
             if(respuesta.ok && resultado.success){
-                formAsociado.reset(); /*Limpia el formulario*/
+                formAsociado.reset(); /*Limpia el formulario si la solicitud fue exitosa*/
             }
-        
+          
         }catch(error){
-            console.error("Error al enviar el formulario:", error);
-            document.getElementById("MensajeRegistro").textContent = "Error al enviar el formulario";
+            console.error('Error al enviar el formulario:', error);
+            document.getElementById("MensajeRegistro").textContent = "Ocurrio un error al enviar el formulario. Por favor, inténtelo de nuevo más tarde.";
         }finally {
-            botonGuardar.disabled = false; /*Reactiva el boton guardar*/
+            botonGuardar.disabled = false; /*habilitar el boton después de procesar la solicitud.*/
         }
      });

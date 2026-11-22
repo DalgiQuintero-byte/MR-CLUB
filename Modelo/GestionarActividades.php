@@ -41,7 +41,7 @@ function validarId($id){
 try {
 if(!isset($_SESSION["documento"], $_SESSION["rol"])){
     http_response_code(401);
-    throw new Exception("Iniciar sesión para consultar las actividades"),
+    throw new Exception("Iniciar sesión para consultar las actividades");
 }
 
 $metodo = $_SERVER["REQUEST_METHOD"];
@@ -83,8 +83,8 @@ switch ($metodo) {
         break;
         case "DELETE":
             $datos=leerDatos();
-            $idActividad = validarId($datos["idActividad"] ?? null);
-            if (!$actividad->eliminar(idAactividad)) {
+            $Actividad = validarId($datos["idActividad"] ?? null);
+            if (!$actividad->eliminar($Actividad)) {
               http_response_code(404);
               throw new Exception("No se encontro la actividad");
               
@@ -107,11 +107,13 @@ switch ($metodo) {
             $resultado = [
                 "success" => true,
                 "mensaje" => "Actividad actualizada correctamente"
-            ]
+            ];
+            http_response_code(200);
+            break;
 
 
 }
-echo json_encode($resultado),
+echo json_encode($resultado);
 
 
 } catch (PDOException $e) {

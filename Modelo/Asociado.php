@@ -23,7 +23,7 @@ public function __construct($datos){
    $this->ciudad              = $datos['ciudad'];
    $this->telefono            = $datos['telefono'];
    $this->email               = $datos['email'];
-   $this->contraseña          = password_hash($datos['contraseña'], PASSWORD_DEFAULT); //encripta la contraseña antes de guardarla en la base de datos //
+   $this->contraseña          = password_hash($datos['Contraseña'], PASSWORD_DEFAULT); //encripta la contraseña antes de guardarla en la base de datos //
    $this->genero             = $datos['genero'];
 
    $conexionDB = new conexion();
@@ -31,9 +31,9 @@ public function __construct($datos){
 }
 public function guardar(){
     $sql = "INSERT INTO asociados 
-    (documento, nombres, apellidos, fechaNacimiento, direccionResidencia, ciudad, telefono, email, contraseña,  genero) 
+    (documento, nombres, apellidos, fechaNacimiento, direccionResidencia, ciudad, telefono, email, contrasena,  genero) 
     VALUES 
-    (:documento, :nombres, :apellidos, :fechaNacimiento, :direccionResidencia, :ciudad, :telefono, :email, :contraseña, :genero)";
+    (:documento, :nombres, :apellidos, :fechaNacimiento, :direccionResidencia, :ciudad, :telefono, :email, :contrasena, :genero)";
     
     $consulta = $this->conexion->prepare($sql);
     
@@ -46,7 +46,7 @@ public function guardar(){
         ':ciudad'             => $this->ciudad,
         ':telefono'            => $this->telefono,
         ':email'               => $this->email,
-        ':contraseña'          => $this->contraseña,
+        ':contrasena'          => $this->contraseña,
         ':genero'              => $this->genero
    
     ]);

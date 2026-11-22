@@ -22,7 +22,7 @@ try {
 
 
     //crear uana instancia de la clase asociados  y guardar los datos en la base de datos//
-    $campos = ['documento', 'nombres', 'apellidos', 'fechaNacimiento', 'direccionResidencia', 'ciudad', 'telefono', 'email', 'contraseña', 'genero'];
+    $campos = ['documento', 'nombres', 'apellidos', 'fechaNacimiento', 'direccionResidencia', 'ciudad', 'telefono', 'email', 'Contraseña', 'genero'];
     
     foreach ($campos as $campo) {
         if (!isset($datos[$campo]) || trim($datos[$campo]) === '') {

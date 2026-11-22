@@ -1,4 +1,4 @@
-const formulario = document.getElementById('formuLogin');
+const formulario = document.getElementById('FormuLogin');
 formulario.addEventListener('submit', async function (e) {
     e.preventDefault();
 
@@ -11,8 +11,7 @@ try{
 const respuesta = await fetch (formulario.action,{
     method: "POST",
     headers:{"content-Type": "application/json"},
-    body: JSON.stringify(Object.fromEntries(new FormData(formulario).entries()),
-),
+    body: JSON.stringify(Object.fromEntries(new FormData(formulario).entries())),
 });
 
 const resultado = await respuesta.json();
@@ -25,7 +24,7 @@ return;
 
 localStorage.setItem("logueado", "true");
 localStorage.setItem("rol", resultado.rol);
-localStorage.setItem("nombre", resultado.nombre);
+localStorage.setItem("nombres", resultado.nombres);
 
 window.location.href = "dashboard.html";
 }catch (error) {
