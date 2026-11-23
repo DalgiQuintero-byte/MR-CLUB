@@ -117,10 +117,17 @@ echo json_encode($resultado);
 
 
 } catch (PDOException $e) {
-    http_response_encode([
+    http_response_code(500);
+    echo json_encode([
         "success" => false,
-        "message" => $e->getMessage()
+        "menssage" => $e->getMessage()
     ]);
-
+} catch (Exception $e) {
+    //if (http_response_code() < 400) {
+        //http_response_code(400);
+    //}
+    echo json_encode([
+        "success" => false,
+        "menssage" => $e->getMessage()
+    ]);
 }
-

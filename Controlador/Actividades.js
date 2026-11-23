@@ -61,10 +61,10 @@ async function cargarActividades() {
 
             const fila = document.createElement("tr");
             fila.append(
-                crearCelda(actividades.nombreActividad),
-                crearCelda(actividades.fechaEvento),
-                crearCelda(actividades.municipio),
-                crearCelda(actividades.totalRecaudo === null ? "pendiente" : Number(actividad.totalRecaudado).toLocaleString("es-CO", { style: "currency", currency: "COP" })),
+                crearCelda(actividad.nombreActividad),
+                crearCelda(actividad.fechaEvento),
+                crearCelda(actividad.municipio),
+                crearCelda(actividad.totalRecaudado === null || actividad.totalRecaudado === undefined ? "pendiente" : Number(actividad.totalRecaudado).toLocaleString("es-CO", { style: "currency", currency: "COP" })),
 
             );
             if (esAdministrador) {
@@ -75,7 +75,7 @@ async function cargarActividades() {
                 botonEditar.type = "button";
                 botonEditar.className = "btn btn-sm btn-outline-primary me-2";
                 botonEditar.innerHTML = '<i class="bi bi-pencil-square"></i>';
-                botonEditar.addEventListener("click", () => abrieEdicion(actividad));
+                botonEditar.addEventListener("click", () => abrirEdicion(actividad));
 
                 const botonEliminar = document.createElement("button");
                 botonEliminar.type = "button";
@@ -133,13 +133,13 @@ function abrirEdicion(actividad) {
     formularioActividad.reset();
     document.getElementById("idActividad").value = actividad.idActividad;
     document.getElementById("nombreActividad").value = actividad.nombreActividad;
-    document.getElementById("fechaEvento").value = actividad.fechaEvento;
+    document.getElementById("fecha").value = actividad.fechaEvento;
     document.getElementById("municipio").value = actividad.municipio;
     document.getElementById("totalRecaudado").value = actividad.totalRecaudado ?? "";
 
     document.getElementById("campoTotalRecaudado").classList.remove("d-none");
     document.getElementById("tituloModalActividad").textContent = "editarActividad";
-    document.getElementById("guardarActividad").textContent = "guardarCambios";
+    document.getElementById("btnGuardar").textContent = "guardarCambios";
     modalActividad.show();
 
 }
@@ -149,7 +149,7 @@ formularioActividad.addEventListener("submit", async (evento) => {
 
     const datos = {
         nombreActividad: document.getElementById("nombreActividad").value.trim(),
-        fechaEvento: document.getElementById("fechaEvento").value,
+        fechaEvento: document.getElementById("fecha").value,
         municipio: document.getElementById("municipio").value.trim(),
     }
     if (idActividad) {
@@ -161,7 +161,7 @@ formularioActividad.addEventListener("submit", async (evento) => {
     try {
         await solicitarApi(idActividad ? "PUT" : "POST", datos);
         modalActividad.hide();
-        alert("actualizar correctamente");
+        alert(idActividad ? "Actividad actualizada correctamente" : "Actividad creada correctamente");
         cargarActividades();
     } catch (error) {
         alert(error.message);
