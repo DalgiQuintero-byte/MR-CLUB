@@ -7,6 +7,13 @@ const modalActividad = new bootstrap.Modal(
     document.getElementById("modalActividad"),
 );
 
+document.getElementById("nuevaActividad").addEventListener("click", () => {
+    formularioActividad.reset();
+    document.getElementById("idActividad").value = "";
+    document.getElementById("tituloModalActividad").textContent = "Nueva actividad";
+    document.getElementById("btnGuardar").textContent = "Guardar";
+});
+
 async function solicitarApi(metodo, datos) {
     const opciones = {
         method: metodo,
@@ -17,7 +24,7 @@ async function solicitarApi(metodo, datos) {
         opciones.body = JSON.stringify(datos);
     }
 
-    const respuesta = await fetch("../Modelo/gestionarActividades.php", opciones);
+    const respuesta = await fetch("../Modelo/GestionarActividades.php", opciones);
     const resultado = await respuesta.json();
 
     if (respuesta.status === 401) {

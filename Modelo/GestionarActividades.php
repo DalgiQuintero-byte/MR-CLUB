@@ -120,14 +120,14 @@ echo json_encode($resultado);
     http_response_code(500);
     echo json_encode([
         "success" => false,
-        "menssage" => $e->getMessage()
+        "mensaje" => $e->getMessage()
     ]);
 } catch (Exception $e) {
-    //if (http_response_code() < 400) {
-        //http_response_code(400);
-    //}
+    if (http_response_code() < 400) {
+        http_response_code(400);
+    }
     echo json_encode([
         "success" => false,
-        "menssage" => $e->getMessage()
+        "mensaje" => $e->getMessage()
     ]);
 }

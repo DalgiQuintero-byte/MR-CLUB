@@ -26,7 +26,7 @@ class Actividad{
                 ":municipio"       => $datos['municipio'],
             ]);
         }
-        public function eliminar($idAdtividad){
+        public function eliminar($idActividad){
             $sql ="DELETE FROM actividades WHERE idActividad = :idActividad ";
             $consulta = $this->conexion->prepare($sql);
             $consulta->execute([':idActividad' => $idActividad]);
@@ -34,7 +34,7 @@ class Actividad{
         }
         public function editar($datos){
            $sql ="UPDATE actividades SET nombreActividad = :nombreActividad, fechaEvento = :fechaEvento, municipio = :municipio, totalRecaudado = :totalRecaudado WHERE idActividad =:idActividad ";
-           $consulta = $this->conexion->prepare(sql);
+           $consulta = $this->conexion->prepare($sql);
            return $consulta->execute([
             ":nombreActividad" => $datos['nombreActividad'],
             ":fechaEvento"     => $datos['fechaEvento'],
@@ -47,9 +47,9 @@ class Actividad{
             return true;
           }
 
-          $verificar = $this->conexion->prepare("SELECT 1 FROM actividades WHERE idActividad =:idAdtividad");
+          $verificar = $this->conexion->prepare("SELECT 1 FROM actividades WHERE idActividad =:idActividad");
           $verificar->execute([':idActividad' => $datos['idActividad']]);
 
-           return (bool)$verificar->fetchColum(); //Retorna true si el registro existe, false si no
+           return (bool)$verificar->fetchColumn(); //Retorna true si el registro existe, false si no
         }
     }
