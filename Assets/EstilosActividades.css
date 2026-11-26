@@ -1,0 +1,141 @@
+:root {
+    --lila-principal: #7c3aed;
+    --lila-oscuro: #5b21b6;
+    --lila-suave: #ede9fe;
+    --lila-borde: #ddd6fe;
+    --lila-texto: #4c1d95;
+    --menta-pastel: #dcfce7;
+    --menta-texto: #166534;
+    --azul-pastel: #e0f2fe;
+    --amarillo-pastel: #fef9c3;
+    --rojo-claro-bg: #fee2e2;
+    --rojo-claro-hover: #fecaca;
+    --rojo-claro-borde: #fca5a5;
+    --rojo-claro-texto: #b91c1c;
+    --texto-oscuro: #241b35;
+    --texto-suave: #645a7a;
+}
+
+body.bg-white {
+    background: linear-gradient(135deg, #f5f0ff 0%, #eefaf5 50%, #f0f7ff 100%) !important;
+    color: var(--texto-oscuro);
+    min-height: 100vh;
+}
+
+/* Barra superior lila */
+.navbar-custom {
+    background: linear-gradient(90deg, #6d28d9 0%, #7c3aed 60%, #8b5cf6 100%);
+    border-bottom: 2px solid var(--lila-borde);
+    box-shadow: 0 4px 14px rgba(109, 40, 217, 0.14);
+}
+
+.navbar-custom .btn-outline-light {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.navbar-custom .btn-outline-light:hover {
+    background-color: #ffffff;
+    color: var(--lila-oscuro);
+    border-color: #ffffff;
+}
+
+/* Botón nueva actividad en tono verde pastel suave */
+#nuevaActividad.btn-success {
+    background-color: var(--menta-pastel);
+    border: 1px solid #86efac;
+    color: var(--menta-texto);
+    font-weight: 700;
+    border-radius: 9px;
+    box-shadow: 0 2px 8px rgba(22, 101, 52, 0.08);
+}
+
+#nuevaActividad.btn-success:hover {
+    background-color: #bbf7d0;
+    border-color: #4ade80;
+    color: #14532d;
+}
+
+/* Tarjeta y tabla en lila y pasteles */
+.card.shadow-sm {
+    border: 1px solid var(--lila-borde);
+    border-radius: 14px;
+    background-color: #ffffff;
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08) !important;
+}
+
+.table thead.table-dark th {
+    background-color: var(--lila-suave) !important;
+    color: var(--lila-texto) !important;
+    border-bottom: 2px solid var(--lila-borde) !important;
+    font-weight: 700;
+}
+
+.table tbody tr:nth-child(even) {
+    background-color: #faf8ff;
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--azul-pastel) !important;
+}
+
+.table tbody td {
+    border-bottom-color: #f1ecfc;
+    color: var(--texto-oscuro);
+}
+
+/* Botones de acciones */
+.btn-action {
+    padding: 0.25rem 0.52rem;
+    font-size: 0.85rem;
+    border-radius: 7px;
+}
+
+.btn-outline-primary {
+    background-color: var(--lila-suave);
+    border-color: #c4b5fd;
+    color: var(--lila-texto);
+}
+
+.btn-outline-primary:hover {
+    background-color: #ddd6fe;
+    border-color: #a78bfa;
+    color: var(--lila-oscuro);
+}
+
+/* Botón eliminar en rojo claro */
+.btn-outline-danger,
+.btn-eliminar-pastel {
+    background-color: var(--rojo-claro-bg) !important;
+    border: 1px solid var(--rojo-claro-borde) !important;
+    color: var(--rojo-claro-texto) !important;
+    border-radius: 7px;
+}
+
+.btn-outline-danger:hover,
+.btn-eliminar-pastel:hover {
+    background-color: var(--rojo-claro-hover) !important;
+    border-color: #f84646 !important;
+    color: #991b1b !important;
+}
+
+/* Modal con acento pastel */
+.modal-content {
+    border: 1px solid var(--lila-borde);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.modal-header {
+    background-color: var(--lila-suave);
+    color: var(--lila-texto);
+    border-bottom: 1px solid var(--lila-borde);
+}
+
+.modal-footer {
+    background-color: #faf8ff;
+    border-top: 1px solid var(--lila-borde);
+}
