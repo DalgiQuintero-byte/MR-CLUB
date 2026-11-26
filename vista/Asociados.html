@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de Asociados - CLUB ACERIAS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../Assets/EstiloGestionAsociados.css">
+</head>
+<body>
+
+    <header class="header-bar">
+        <h1>CLUB ACERIAS - Administración de Asociados</h1>
+        <div class="header-user">
+            <span class="badge-admin">Admin MR</span>
+            <a href="PaginaPrincipal.html" class="btn-cerrar-sesion">
+                <i class="fa-solid fa-right-from-bracket"></i> Volver al Panel
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="card-panel oculto" id="panelEdicionAsociado">
+            <h2><i class="fa-solid fa-user-pen"></i> Editar Datos del Asociado</h2>
+
+            <form id="formEditarAsociado" class="form-grid" novalidate>
+                <input type="hidden" id="idAsociado" name="idAsociado">
+
+                <div class="form-group">
+                    <label for="documento">Documento de Identidad</label>
+                    <input type="text" id="documento" name="documento" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="nombres">Nombres</label>
+                    <input type="text" id="nombres" name="nombres" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="apellidos">Apellidos</label>
+                    <input type="text" id="apellidos" name="apellidos" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="fechaNacimiento">Fecha de Nacimiento</label>
+                    <input type="date" id="fechaNacimiento" name="fechaNacimiento">
+                </div>
+
+                <div class="form-group">
+                    <label for="genero">Género</label>
+                    <select id="genero" name="genero">
+                        <option value="">Seleccione</option>
+                        <option value="Femenino">Femenino</option>
+                        <option value="Masculino">Masculino</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="ciudad">Ciudad de Residencia</label>
+                    <input type="text" id="ciudad" name="ciudad">
+                </div>
+
+                <div class="form-group">
+                    <label for="direccionResidencia">Dirección de Residencia</label>
+                    <input type="text" id="direccionResidencia" name="direccionResidencia">
+                </div>
+
+                <div class="form-group">
+                    <label for="telefono">Teléfono</label>
+                    <input type="tel" id="telefono" name="telefono">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Correo Electrónico</label>
+                    <input type="email" id="email" name="email">
+                </div>
+
+                <div class="form-acciones">
+                    <button type="submit" id="btnActualizarAsociado" class="btn-primary">Guardar Cambios</button>
+                    <button type="button" id="btnCancelarEdicion" class="btn-secundario">Cancelar</button>
+                </div>
+            </form>
+        </section>
+
+        <section class="card-panel">
+            <div class="encabezado-tabla">
+                <h2><i class="fa-solid fa-users"></i> Asociados Registrados</h2>
+                <div class="buscador-grupo">
+                    <input type="text" id="filtroAsociados" placeholder="Buscar por documento, nombre o ciudad...">
+                    <button type="button" id="btnLimpiarFiltro" class="btn-secundario">Limpiar</button>
+                </div>
+            </div>
+
+            <div class="tabla-responsive">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Documento</th>
+                            <th>Nombre Completo</th>
+                            <th>Ciudad</th>
+                            <th>Dirección</th>
+                            <th>Teléfono</th>
+                            <th>Email</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="cuerpoTablaAsociados">
+                        <tr>
+                            <td colspan="8" class="fila-vacia">Cargando asociados registrados...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <p id="MensajeEstadoAsociados" class="mensaje-estado"></p>
+        </section>
+    </main>
+
+    <script src="../Controlador/Asociados.js"></script>
+</body>
+</html>

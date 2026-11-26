@@ -1,160 +1,161 @@
-
-// Obtener elementos del formulario
 const formularioPrestamo = document.getElementById('FormularioPrestamo');
 const selectAsociado = document.getElementById('Asociado');
 const tablaPrestamos = document.getElementById('tablaPrestamos');
 const mensajePrestamo = document.getElementById('mensajePrestamo');
 
-// Recuperar información guardada
-let asociados = JSON.parse(localStorage.getItem('asociados')) || [];
-let prestamos = JSON.parse(localStorage.getItem('prestamos')) || [];
+let asociados = [];
+let prestamos = [];
 
+function obtenerNombreAsociado(asociado) {
+    const nombres = asociado.nombres ?? asociado.nombre ?? '';
+    const apellidos = asociado.apellidos ?? asociado.apellido ?? '';
+    return `${nombres} ${apellidos}`.trim() || 'Asociado sin nombre';
+}
 
-// CARGAR ASOCIADOS EN LA LISTA
-function cargarAsociados() {
+// CARGAR ASOCIADOS DESDE MYSQL
+async function cargarAsociados() {
+    if (!selectAsociado) return;
 
     selectAsociado.innerHTML = '<option value="">Seleccione un asociado</option>';
 
-    asociados.forEach(asociado => {
+    try {
+        const respuesta = await fetch('../Modelo/listarAsociados.php', {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
 
-        const opcion = document.createElement('option');
+        const texto = await respuesta.text();
+        console.log('Respuesta listarAsociados.php:', texto);
 
-        opcion.value = asociado.documento;
-        opcion.textContent = asociado.nombres + ' ' +
-            asociado.apellidos + ' - ' + asociado.documento;
+        const data = JSON.parse(texto);
 
-        selectAsociado.appendChild(opcion);
+        if (!respuesta.ok || !data.success) {
+            mostrarMensaje(data.mensaje || 'No se pudieron cargar los asociados.', 'red');
+            return;
+        }
 
-    });
+        asociados = Array.isArray(data.asociados) ? data.asociados : [];
 
+        if (asociados.length === 0) {
+            mostrarMensaje('No hay asociados registrados en la base de datos.', '#b45309');
+            return;
+        }
+
+        asociados.forEach(asociado => {
+            const idAsoc = asociado.idAsociado ?? asociado.id_asociado ?? asociado.documento;
+            const opcion = document.createElement('option');
+            opcion.value = String(idAsoc);
+            opcion.textContent = `${obtenerNombreAsociado(asociado)} - ${asociado.documento}`;
+            selectAsociado.appendChild(opcion);
+        });
+    } catch (error) {
+        console.error('Error al cargar asociados:', error);
+        mostrarMensaje('Error al cargar asociados. Revisa la consola (F12).', 'red');
+    }
 }
 
+// CARGAR PRÉSTAMOS DESDE MYSQL
+async function cargarPrestamos() {
+    if (!tablaPrestamos) return;
 
-// GUARDAR PRÉSTAMO
-formularioPrestamo.addEventListener('submit', function(e) {
+    try {
+        const respuesta = await fetch('../Modelo/GestionarPrestamos.php', {
+            method: 'GET',
+            headers: { 'Accept': 'application/json' }
+        });
 
-    e.preventDefault();
-
-    const documento = selectAsociado.value;
-    const valor = Number(document.getElementById('ValorPrestamo').value);
-    const fecha = document.getElementById('FechaPrestamo').value;
-    const interes = Number(document.getElementById('Interes').value);
-    const cuotas = Number(document.getElementById('Cuotas').value);
-    const observaciones = document.getElementById('Observaciones').value.trim();
-
-    // Buscar asociado
-    const asociado = asociados.find(a => a.documento === documento);
-
-    if (!asociado) {
-        mostrarMensaje('Debe seleccionar un asociado registrado.', 'red');
-        return;
+        const data = await respuesta.json();
+        if (respuesta.ok && data.success && Array.isArray(data.prestamos)) {
+            prestamos = data.prestamos;
+            mostrarPrestamos();
+        }
+    } catch (error) {
+        console.error('Error al cargar préstamos:', error);
     }
+}
 
-    // Validar valor
-    if (valor <= 0 || valor > 80000000) {
-        mostrarMensaje('El préstamo debe ser mayor a cero y no superar $80.000.000.', 'red');
-        return;
-    }
+// GUARDAR PRÉSTAMO EN MYSQL
+if (formularioPrestamo) {
+    formularioPrestamo.addEventListener('submit', async function (e) {
+        e.preventDefault();
 
-    // Obtener préstamos activos del asociado
-    const prestamosActivos = prestamos.filter(p =>
-        p.documentoAsociado === documento && p.estado === 'Activo'
-    );
+        const idAsociado = Number(selectAsociado.value);
+        const valorPrestamo = Number(document.getElementById('ValorPrestamo').value);
+        const fechaPrestamo = document.getElementById('FechaPrestamo').value;
+        const tasaInteres = Number(document.getElementById('Interes').value);
+        const numeroCuotas = Number(document.getElementById('Cuotas').value);
 
-    // Validar máximo de tres préstamos
-    if (prestamosActivos.length >= 3) {
-        mostrarMensaje('El asociado ya tiene 3 préstamos activos.', 'red');
-        return;
-    }
+        if (!idAsociado) {
+            mostrarMensaje('Debe seleccionar un asociado registrado.', 'red');
+            return;
+        }
 
-    // Calcular saldo total pendiente
-    const deudaActual = prestamosActivos.reduce(
-        (total, p) => total + Number(p.saldoPendiente), 0
-    );
+        try {
+            const respuesta = await fetch('../Modelo/GestionarPrestamos.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    idAsociado,
+                    valorPrestamo,
+                    fechaPrestamo,
+                    tasaInteres,
+                    numeroCuotas
+                })
+            });
 
-    // Validar límite de 80 millones
-    if (deudaActual + valor > 80000000) {
-        mostrarMensaje(
-            'El asociado supera el límite de $80.000.000. Deuda actual: $' +
-            deudaActual.toLocaleString('es-CO'),
-            'red'
-        );
-        return;
-    }
+            const texto = await respuesta.text();
+            console.log('Respuesta al guardar:', texto);
+            const data = JSON.parse(texto);
 
-    // Crear nuevo préstamo
-    const nuevoPrestamo = {
+            if (!respuesta.ok || !data.success) {
+                mostrarMensaje(data.mensaje || 'No se pudo registrar el préstamo.', 'red');
+                return;
+            }
 
-        codigo: 'PRE-' + Date.now(),
-        documentoAsociado: documento,
-        nombreAsociado: asociado.nombres + ' ' + asociado.apellidos,
-        valor: valor,
-        fecha: fecha,
-        interes: interes,
-        cuotas: cuotas,
-        observaciones: observaciones,
-        saldoPendiente: valor,
-        estado: 'Activo'
+            mostrarMensaje(data.mensaje || '¡Préstamo registrado correctamente!', 'green');
+            formularioPrestamo.reset();
+            await cargarPrestamos();
+        } catch (error) {
+            console.error('Error al guardar préstamo:', error);
+            mostrarMensaje('Error de conexión al guardar el préstamo.', 'red');
+        }
+    });
+}
 
-    };
-
-    // Guardar préstamo
-    prestamos.push(nuevoPrestamo);
-
-    localStorage.setItem('prestamos', JSON.stringify(prestamos));
-
-    mostrarPrestamos();
-
-    formularioPrestamo.reset();
-
-    mostrarMensaje('¡Préstamo registrado correctamente!', 'green');
-
-});
-
-
-// MOSTRAR PRÉSTAMOS
+// MOSTRAR PRÉSTAMOS EN LA TABLA
 function mostrarPrestamos() {
-
+    if (!tablaPrestamos) return;
     tablaPrestamos.innerHTML = '';
 
-    prestamos.forEach(prestamo => {
-
+    prestamos.forEach(p => {
         const fila = document.createElement('tr');
-
         const datos = [
-            prestamo.codigo,
-            prestamo.nombreAsociado,
-            '$' + Number(prestamo.valor).toLocaleString('es-CO'),
-            prestamo.fecha,
-            prestamo.cuotas,
-            '$' + Number(prestamo.saldoPendiente).toLocaleString('es-CO'),
-            prestamo.estado
+            p.idPrestamo,
+            p.nombreAsociado ?? '',
+            '$' + Number(p.valorPrestamo ?? 0).toLocaleString('es-CO'),
+            p.fechaPrestamo ?? '',
+            p.numeroCuotas ?? '',
+            '$' + Number(p.valorPrestamo ?? 0).toLocaleString('es-CO'),
+            'Activo'
         ];
 
         datos.forEach(dato => {
-
             const celda = document.createElement('td');
             celda.textContent = dato;
             fila.appendChild(celda);
-
         });
 
         tablaPrestamos.appendChild(fila);
-
     });
-
 }
 
-
-// MOSTRAR MENSAJES
 function mostrarMensaje(texto, color) {
-
+    if (!mensajePrestamo) return;
     mensajePrestamo.textContent = texto;
     mensajePrestamo.style.color = color;
-
 }
 
-
-// CARGAR INFORMACIÓN AL ABRIR
-cargarAsociados();
-mostrarPrestamos();
+document.addEventListener('DOMContentLoaded', () => {
+    cargarAsociados();
+    cargarPrestamos();
+});

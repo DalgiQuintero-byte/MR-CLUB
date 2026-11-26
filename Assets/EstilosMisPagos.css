@@ -1,0 +1,171 @@
+:root {
+    --bg-card: #ffffff;
+    --header-bg: #7c3aed;
+    --header-border: #6d28d9;
+    --soft-purple: #ede9fe;
+    --soft-purple-text: #4c1d95;
+    --soft-blue: #e0f2fe;
+    --btn-volver: #fbcfe8;
+    --btn-volver-hover: #f9a8d4;
+    --btn-volver-text: #831843;
+    --border-color: #e4dcf7;
+    --text-main: #241b35;
+    --text-muted: #645a7a;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #f5f0ff 0%, #eefaf5 50%, #f0f7ff 100%);
+    color: var(--text-main);
+    min-height: 100vh;
+}
+
+.barra-superior {
+    background-color: var(--header-bg);
+    border-bottom: 1px solid var(--header-border);
+    padding: 14px 24px;
+    color: #ffffff;
+    box-shadow: 0 3px 12px rgba(109, 40, 217, 0.16);
+}
+
+.barra-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.titulo-barra {
+    font-size: 1.15rem;
+    font-weight: 700;
+}
+
+.barra-derecha {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.badge-usuario {
+    background-color: rgba(255, 255, 255, 0.18);
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.btn-volver {
+    background-color: var(--btn-volver);
+    color: var(--btn-volver-text);
+    border: 1px solid #f472b6;
+    text-decoration: none;
+    padding: 7px 14px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    font-weight: 700;
+    transition: background-color 0.15s ease, transform 0.1s ease;
+}
+
+.btn-volver:hover {
+    background-color: var(--btn-volver-hover);
+    transform: translateY(-1px);
+}
+
+.contenedor-principal {
+    max-width: 1180px;
+    margin: 26px auto 44px;
+    padding: 0 18px;
+}
+
+.tarjeta-modulo {
+    background-color: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 6px 20px rgba(124, 58, 237, 0.08);
+}
+
+.linea-superior {
+    height: 5px;
+    background: linear-gradient(90deg, #c4b5fd, #86efac, #93c5fd, #fde047);
+}
+
+.cuerpo-tarjeta {
+    padding: 22px 26px 26px;
+}
+
+.titulo-seccion {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 18px;
+}
+
+.tabla-contenedor {
+    width: 100%;
+    overflow-x: auto;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+}
+
+.tabla-datos {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+}
+
+.tabla-datos thead {
+    background-color: var(--soft-purple);
+}
+
+.tabla-datos th {
+    text-align: left;
+    padding: 12px 14px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    color: var(--soft-purple-text);
+    border-bottom: 1px solid var(--border-color);
+    white-space: nowrap;
+}
+
+.tabla-datos td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #f1ecfc;
+    color: var(--text-main);
+    vertical-align: middle;
+}
+
+.tabla-datos tbody tr:nth-child(even) {
+    background-color: #faf8ff;
+}
+
+.tabla-datos tbody tr:hover {
+    background-color: var(--soft-blue);
+}
+
+.fila-vacia {
+    text-align: center !important;
+    color: var(--text-muted) !important;
+    padding: 24px !important;
+    background-color: #ffffff !important;
+}
+
+.mensaje-estado {
+    margin-top: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    min-height: 18px;
+}

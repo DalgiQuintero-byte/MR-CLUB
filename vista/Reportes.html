@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CLUB ACERÍAS - Reportes y Consultas</title>
+    <link rel="stylesheet" href="../Assets/EstiloReporte.css">
+</head>
+
+<body>
+
+    <header class="barra-superior">
+        <div class="barra-inner">
+            <h1 class="titulo-barra">CLUB ACERÍAS - Reportes y Consultas</h1>
+            <div class="barra-derecha">
+                <span class="texto-admin">Admin MR</span>
+                <button type="button" class="btn-panel" onclick="window.location.href='dashboard.html'">
+                    Volver al Panel
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor-principal">
+
+        <section class="tarjeta-modulo">
+            <div class="linea-superior"></div>
+            <div class="cuerpo-tarjeta">
+                <h2 class="titulo-seccion">📄 Seleccionar Consulta del Taller (1 al 14)</h2>
+
+                <form id="FormularioReporte" novalidate>
+                    <div class="fila-campos-3">
+                        <div class="grupo-campo">
+                            <label for="TipoConsulta">Consulta:</label>
+                            <select id="TipoConsulta" name="tipo">
+                                <option value="1_asociados_todos">1. Todos los asociados del Club</option>
+                                <option value="2_mujeres">2. Mujeres pertenecientes al Club</option>
+                                <option value="3_cantidad_prestamos">3. Cantidad de préstamos realizados</option>
+                                <option value="4_prestamos_todos">4. Todos los préstamos (fecha, valor, asociado)</option>
+                                <option value="5_prestamos_rango">5. Préstamos en un rango de fechas</option>
+                                <option value="6_asociados_sogamoso">6. Asociados residentes en Sogamoso</option>
+                                <option value="7_prestamos_cedula">7. Préstamos de un asociado por cédula</option>
+                                <option value="8_pagado_cedula">8. Total pagado por un asociado por cédula</option>
+                                <option value="9_actividades_2018">9. Cantidad de actividades en el 2018</option>
+                                <option value="10_actividades_todas">10. Fecha, nombre y total recaudado de actividades</option>
+                                <option value="11_participacion_cedula">11. N° de actividades de un asociado por cédula</option>
+                                <option value="12_cuotas_prestamo">12. Cuotas y fechas pagadas de un préstamo (#)</option>
+                                <option value="13_actividades_paipa">13. Actividades realizadas en Paipa</option>
+                                <option value="14_participantes_actividad">14. Asociados que participaron por nombre de actividad</option>
+                            </select>
+                        </div>
+
+                        <div class="grupo-campo oculto" id="campoCedula">
+                            <label for="FiltroCedula">Número de Cédula / Documento:</label>
+                            <input type="text" id="FiltroCedula" name="cedula" placeholder="Ej. 1066086404">
+                        </div>
+
+                        <div class="grupo-campo oculto" id="campoIdPrestamo">
+                            <label for="FiltroIdPrestamo">Código / # de Préstamo:</label>
+                            <input type="number" id="FiltroIdPrestamo" name="idPrestamo" min="1" placeholder="Ej. 1">
+                        </div>
+
+                        <div class="grupo-campo oculto" id="campoNombreActividad">
+                            <label for="FiltroNombreActividad">Nombre de la Actividad:</label>
+                            <input type="text" id="FiltroNombreActividad" name="nombreActividad" placeholder="Ej. Bingo / Rifas">
+                        </div>
+                    </div>
+
+                    <div class="fila-campos-2 oculto" id="filaFechas">
+                        <div class="grupo-campo">
+                            <label for="FechaInicio">Fecha Inicio:</label>
+                            <input type="date" id="FechaInicio" name="fechaInicio">
+                        </div>
+
+                        <div class="grupo-campo">
+                            <label for="FechaFin">Fecha Fin:</label>
+                            <input type="date" id="FechaFin" name="fechaFin">
+                        </div>
+                    </div>
+
+                    <div class="acciones-form">
+                        <button type="submit" id="btnEjecutarConsulta" class="btn-guardar">Ejecutar Consulta</button>
+                        <button type="reset" id="btnLimpiarFiltros" class="btn-limpiar">Limpiar Filtros</button>
+                    </div>
+                </form>
+
+                <p id="mensajeReporte" class="mensaje-estado"></p>
+            </div>
+        </section>
+
+        <section class="tarjeta-modulo">
+            <div class="linea-superior"></div>
+            <div class="cuerpo-tarjeta">
+                <h2 class="titulo-seccion" id="tituloResultados">📊 Resultados de la Consulta</h2>
+                <div class="tabla-contenedor">
+                    <table class="tabla-datos">
+                        <thead id="theadReporte">
+                            <tr>
+                                <th>Resultado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tbodyReporte">
+                            <tr>
+                                <td class="fila-vacia">Selecciona una consulta y haz clic en "Ejecutar Consulta".</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="../Controlador/Reportes.js"></script>
+</body>
+
+</html>

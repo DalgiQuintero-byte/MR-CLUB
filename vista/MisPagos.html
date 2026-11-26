@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Pagos - CLUB ACERÍAS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../Assets/EstilosMisPagos.css">
+</head>
+<body>
+
+    <header class="barra-superior">
+        <div class="barra-inner">
+            <h1 class="titulo-barra">CLUB ACERÍAS - Mis Pagos</h1>
+            <div class="barra-derecha">
+                <span class="badge-usuario">Usuario</span>
+                <a href="dashboard.html" class="btn-volver">Volver al Panel</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor-principal">
+        <section class="tarjeta-modulo">
+            <div class="linea-superior"></div>
+            <div class="cuerpo-tarjeta">
+                <h2 class="titulo-seccion"><i class="fa-solid fa-money-bill-wave"></i> Abonos de Mis Préstamos</h2>
+
+                <div class="tabla-contenedor">
+                    <table class="tabla-datos">
+                        <thead>
+                            <tr>
+                                <th>ID Abono</th>
+                                <th>Préstamo</th>
+                                <th>Fecha de Pago</th>
+                                <th>Valor Abonado</th>
+                                <th>Saldo Pendiente</th>
+                                <th>Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody id="cuerpoTablaMisPagos">
+                            <tr>
+                                <td colspan="6" class="fila-vacia">Consultando abonos de préstamos...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <p id="mensajeMisPagos" class="mensaje-estado"></p>
+            </div>
+        </section>
+    </main>
+
+    <script src="../Controlador/MisPagos.js"></script>
+</body>
+</html>

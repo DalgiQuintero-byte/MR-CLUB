@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - CLUB ACERÍAS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="../Assets/EstilosMiPerfil.css">
+</head>
+<body>
+
+    <header class="barra-superior">
+        <div class="barra-inner">
+            <h1 class="titulo-barra">CLUB ACERÍAS - Mi Perfil</h1>
+            <div class="barra-derecha">
+                <span class="badge-usuario" id="nombreUsuarioBarra">Usuario</span>
+                <a href="dashboard.html" class="btn-volver">Volver al Panel</a>
+            </div>
+        </div>
+    </header>
+
+    <main class="contenedor-principal">
+        <section class="tarjeta-modulo">
+            <div class="linea-superior"></div>
+            <div class="cuerpo-tarjeta">
+                <h2 class="titulo-seccion"><i class="fa-solid fa-id-card"></i> Consultar Datos Personales</h2>
+
+                <form id="formMiPerfil" novalidate>
+                    <input type="hidden" id="perfilIdAsociado" name="idAsociado">
+
+                    <div class="grid-campos" id="datosPerfilContenedor">
+                        <div class="grupo-campo">
+                            <label for="perfilDocumento">Documento</label>
+                            <input type="text" id="perfilDocumento" name="documento" readonly>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="perfilNombres">Nombres</label>
+                            <input type="text" id="perfilNombres" name="nombres" readonly>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="perfilApellidos">Apellidos</label>
+                            <input type="text" id="perfilApellidos" name="apellidos" readonly>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="perfilFechaNacimiento">Fecha de Nacimiento</label>
+                            <input type="date" id="perfilFechaNacimiento" name="fechaNacimiento" readonly>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="perfilGenero">Género</label>
+                            <input type="text" id="perfilGenero" name="genero" readonly>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="perfilCiudad">Ciudad de Residencia</label>
+                            <input type="text" id="perfilCiudad" name="ciudad" readonly>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="perfilDireccion">Dirección de Residencia</label>
+                            <input type="text" id="perfilDireccion" name="direccionResidencia" readonly>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="perfilTelefono">Teléfono</label>
+                            <input type="text" id="perfilTelefono" name="telefono" readonly>
+                        </div>
+                        <div class="grupo-campo">
+                            <label for="perfilEmail">Correo Electrónico</label>
+                            <input type="email" id="perfilEmail" name="email" readonly>
+                        </div>
+                    </div>
+
+                    <div class="acciones-perfil">
+                        <button type="button" id="btnEditarPerfil" class="btn-perfil-editar">
+                            <i class="fa-solid fa-pen"></i> Editar Datos
+                        </button>
+                        <button type="submit" id="btnGuardarPerfil" class="btn-perfil-guardar oculto">
+                            <i class="fa-solid fa-floppy-disk"></i> Guardar Cambios
+                        </button>
+                        <button type="button" id="btnCancelarPerfil" class="btn-perfil-cancelar oculto">
+                            Cancelar
+                        </button>
+                    </div>
+                </form>
+
+                <p id="mensajePerfil" class="mensaje-estado"></p>
+            </div>
+        </section>
+    </main>
+
+    <script src="../Controlador/MiPerfil.js"></script>
+</body>
+</html>
