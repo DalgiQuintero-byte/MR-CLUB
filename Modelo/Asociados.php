@@ -23,7 +23,7 @@ public function __construct($datos){
    $this->ciudad              = $datos['ciudad'];
    $this->telefono            = $datos['telefono'];
    $this->email               = $datos['email'];
-   $this->contraseña          = password_hash($datos['Contraseña'], PASSWORD_DEFAULT); //encripta la contraseña antes de guardarla en la base de datos //
+   $this->contraseña          = password_hash($datos['contraseña'], PASSWORD_DEFAULT); //encripta la contraseña antes de guardarla en la base de datos //
    $this->genero             = $datos['genero'];
 
    $conexionDB = new conexion();

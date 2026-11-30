@@ -1,6 +1,6 @@
 <?php
 header("Content-Type: application/json; charset=utf-8"); 
-require_once __DIR__ . '/Asociado.php';
+require_once __DIR__ . '/Asociados.php';
 
 try {
     if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -22,7 +22,7 @@ try {
 
 
     //crear uana instancia de la clase asociados  y guardar los datos en la base de datos//
-    $campos = ['documento', 'nombres', 'apellidos', 'fechaNacimiento', 'direccionResidencia', 'ciudad', 'telefono', 'email', 'Contraseña', 'genero'];
+    $campos = ['documento', 'nombres', 'apellidos', 'fechaNacimiento', 'direccionResidencia', 'ciudad', 'telefono', 'email', 'contrasena', 'genero'];
     
     foreach ($campos as $campo) {
         if (!isset($datos[$campo]) || trim($datos[$campo]) === '') {
