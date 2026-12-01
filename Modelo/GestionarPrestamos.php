@@ -8,7 +8,7 @@ try {
 
     $metodo = $_SERVER["REQUEST_METHOD"];
 
-    // LISTAR PRÉSTAMOS
+    // LISTAR PRÉSTAMOS Y SOLICITUDES
     if ($metodo === "GET") {
         $sql = "SELECT 
                     p.idPrestamo,
@@ -27,14 +27,36 @@ try {
         $stmt->execute();
         $prestamos = $stmt->fetchAll();
 
+        $solicitudes = [];
+        try {
+            $sqlSol = "SELECT 
+                            s.idSolicitud,
+                            s.fechaSolicitud,
+                            s.valorSolicitado,
+                            s.numeroCuotas,
+                            s.tasaInteres,
+                            s.estado,
+                            CONCAT(a.nombres, ' ', a.apellidos) AS nombreAsociado
+                        FROM solicitudes_prestamo s
+                        INNER JOIN asociados a ON s.idAsociado = a.idAsociado
+                        ORDER BY s.fechaSolicitud DESC";
+            $stmtSol = $pdo->prepare($sqlSol);
+            $stmtSol->execute();
+            $solicitudes = $stmtSol->fetchAll();
+        } catch (PDOException $eSol) {
+            // Si aún no existe la tabla solicitudes_prestamo, continúa sin bloquear préstamos
+            $solicitudes = [];
+        }
+
         echo json_encode([
             "success" => true,
-            "prestamos" => $prestamos
+            "prestamos" => $prestamos,
+            "solicitudes" => $solicitudes
         ]);
         exit;
     }
 
-    // GUARDAR PRÉSTAMO
+    // GUARDAR PRÉSTAMO (Conserva tus reglas y validaciones)
     if ($metodo === "POST") {
         $json = file_get_contents("php://input");
         $datos = json_decode($json, true);
@@ -63,7 +85,6 @@ try {
             exit;
         }
 
-        // Verificar que el asociado exista
         $stmtAsoc = $pdo->prepare("SELECT idAsociado FROM asociados WHERE idAsociado = :id LIMIT 1");
         $stmtAsoc->execute([':id' => $idAsociado]);
         if (!$stmtAsoc->fetch()) {
@@ -72,7 +93,6 @@ try {
             exit;
         }
 
-        // Validar máximo 3 préstamos y tope acumulado de $80.000.000 por asociado
         $stmtResumen = $pdo->prepare("
             SELECT COUNT(*) AS totalPrestamos, COALESCE(SUM(valorPrestamo), 0) AS montoTotal
             FROM prestamos
@@ -122,6 +142,28 @@ try {
             http_response_code(500);
             echo json_encode(["success" => false, "mensaje" => "No se pudo guardar el préstamo"]);
         }
+        exit;
+    }
+
+    // APROBAR O RECHAZAR SOLICITUD DE PRÉSTAMO
+    if ($metodo === "PATCH") {
+        $datos = json_decode(file_get_contents("php://input"), true);
+        $idSolicitud = isset($datos['idSolicitud']) ? (int)$datos['idSolicitud'] : 0;
+        $decision = $datos['decision'] ?? '';
+
+        if ($idSolicitud <= 0 || !in_array($decision, ['Aprobado', 'Rechazado'], true)) {
+            http_response_code(400);
+            echo json_encode(["success" => false, "mensaje" => "Datos de solicitud inválidos"]);
+            exit;
+        }
+
+        $stmtUpd = $pdo->prepare("UPDATE solicitudes_prestamo SET estado = :estado WHERE idSolicitud = :id");
+        $stmtUpd->execute([':estado' => $decision, ':id' => $idSolicitud]);
+
+        echo json_encode([
+            "success" => true,
+            "mensaje" => "Solicitud actualizada a estado: {$decision}"
+        ]);
         exit;
     }
 

@@ -20,6 +20,84 @@
     </header>
 
     <main class="container">
+        <!-- FORMULARIO PARA REGISTRAR NUEVO ASOCIADO -->
+        <section class="card-panel" id="panelRegistroAsociado">
+            <h2><i class="fa-solid fa-user-plus"></i> Registrar Nuevo Asociado</h2>
+
+            <form id="FormularioRegistro" action="../Modelo/GuardarAsociado.php" method="POST" class="form-grid" novalidate>
+                <div class="form-group">
+                    <label for="regDocumento">Documento de Identidad</label>
+                    <input type="text" id="regDocumento" name="documento" placeholder="Ej. 1049123456" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regNombres">Nombres</label>
+                    <input type="text" id="regNombres" name="nombres" placeholder="Nombres" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regApellidos">Apellidos</label>
+                    <input type="text" id="regApellidos" name="apellidos" placeholder="Apellidos" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regFechaNacimiento">Fecha de Nacimiento</label>
+                    <input type="date" id="regFechaNacimiento" name="fechaNacimiento" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regDireccion">Dirección de Residencia</label>
+                    <input type="text" id="regDireccion" name="direccionResidencia" placeholder="Calle 10 # 5-20" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regCiudad">Ciudad de Residencia</label>
+                    <input type="text" id="regCiudad" name="ciudad" placeholder="Ciudad" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regTelefono">Teléfono</label>
+                    <input type="tel" id="regTelefono" name="telefono" placeholder="300 000 0000" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regEmail">Correo Electrónico</label>
+                    <input type="email" id="regEmail" name="email" placeholder="correo@ejemplo.com" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regGenero">Género</label>
+                    <select id="regGenero" name="genero" required>
+                        <option value="">Seleccione</option>
+                        <option value="Femenino">Femenino</option>
+                        <option value="Masculino">Masculino</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="regContrasena">Contraseña</label>
+                    <input type="password" id="regContrasena" name="contrasena" placeholder="Contraseña" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="regConfirmarContrasena">Confirmar Contraseña</label>
+                    <input type="password" id="regConfirmarContrasena" name="confirmarContrasena" placeholder="Repita la contraseña" required>
+                </div>
+
+                <div class="form-acciones">
+                    <button type="submit" id="btnGuardarAsociado" class="btn-primary">
+                        <i class="fa-solid fa-floppy-disk"></i> Guardar Asociado
+                    </button>
+                    <button type="reset" id="btnLimpiarFormulario" class="btn-secundario">
+                        Limpiar Campos
+                    </button>
+                </div>
+            </form>
+
+            <p id="MensajeRegistro" class="mensaje-estado"></p>
+        </section>
+
+        <!-- PANEL PARA EDITAR UN ASOCIADO EXISTENTE -->
         <section class="card-panel oculto" id="panelEdicionAsociado">
             <h2><i class="fa-solid fa-user-pen"></i> Editar Datos del Asociado</h2>
 
@@ -82,6 +160,7 @@
             </form>
         </section>
 
+        <!-- TABLA DE ASOCIADOS REGISTRADOS -->
         <section class="card-panel">
             <div class="encabezado-tabla">
                 <h2><i class="fa-solid fa-users"></i> Asociados Registrados</h2>

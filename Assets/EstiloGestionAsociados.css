@@ -13,6 +13,8 @@
     --btn-volver-text: #831843;
     --badge-bg: #dcfce7;
     --badge-text: #15803d;
+    --badge-off-bg: #fee2e2;
+    --badge-off-text: #991b1b;
     --btn-edit-bg: #fef9c3;
     --btn-edit-text: #854d0e;
     --btn-del-bg: #fee2e2;
@@ -204,6 +206,9 @@ body {
     font-size: 0.88rem;
     font-weight: 600;
     cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     transition: background-color 0.15s ease;
 }
 
@@ -236,6 +241,14 @@ body {
     font-size: 0.88rem;
     font-weight: 600;
     min-height: 18px;
+}
+
+.mensaje-exito {
+    color: #15803d;
+}
+
+.mensaje-error {
+    color: #b91c1c;
 }
 
 .tabla-responsive {
@@ -291,6 +304,11 @@ body {
 .badge-success {
     background-color: var(--badge-bg);
     color: var(--badge-text);
+}
+
+.badge-danger {
+    background-color: var(--badge-off-bg);
+    color: var(--badge-off-text);
 }
 
 .acciones-celda {

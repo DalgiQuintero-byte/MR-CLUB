@@ -1,6 +1,6 @@
 <?php
 header("Content-Type: application/json; charset=utf-8");
-require_once __DIR__ . '/../Config/conexion.php';
+require_once __DIR__ . '/Asociados.php';
 
 try {
     if ($_SERVER["REQUEST_METHOD"] !== "GET") {
@@ -12,13 +12,8 @@ try {
         exit;
     }
 
-    $conexionDB = new conexion();
-    $pdo = $conexionDB->conectar();
-
-    // Si en tu tabla asociados la PK es idAsociado, la incluimos; si es id_asociado, cámbialo aquí
-$sql = "SELECT idAsociado, documento, nombres, apellidos FROM asociados ORDER BY nombres ASC, apellidos ASC";    $stmt = $pdo->prepare($sql);
-    $stmt->execute();
-    $asociados = $stmt->fetchAll();
+    $modeloAsociado = new Asociado();
+    $asociados = $modeloAsociado->listarTodos();
 
     echo json_encode([
         "success" => true,

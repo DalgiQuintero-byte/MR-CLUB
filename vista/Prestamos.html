@@ -1,101 +1,156 @@
 <!DOCTYPE html>
 <html lang="es">
-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registro de Préstamos - Club Acerías</title>
+    <title>CLUB ACERIAS - Gestión de Préstamos</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link rel="stylesheet" href="../Assets/EstiloPrestamos.css">
 </head>
-
 <body>
 
-    <div class="Contenedor-Formulario">
-
-        <h2>Registro de Préstamos</h2>
-
-        <form id="FormularioPrestamo">
-
-            <div class="grupo-input">
-                <label for="Asociado">Seleccionar asociado:</label>
-                <select id="Asociado" required>
-                    <option value="">Seleccione un asociado</option>
-                </select>
-            </div>
-
-            <div class="grupo-input">
-                <label for="ValorPrestamo">Valor del préstamo:</label>
-                <input type="number" id="ValorPrestamo"
-                    min="1" max="80000000" required
-                    placeholder="Ejemplo: 5000000">
-            </div>
-
-            <div class="grupo-input">
-                <label for="FechaPrestamo">Fecha del préstamo:</label>
-                <input type="date" id="FechaPrestamo" required>
-            </div>
-
-            <div class="grupo-input">
-                <label for="Interes">Interés mensual (%):</label>
-                <input type="number" id="Interes"
-                    min="0" max="100" step="0.01" required
-                    placeholder="Ejemplo: 2">
-            </div>
-
-            <div class="grupo-input">
-                <label for="Cuotas">Número de cuotas:</label>
-                <input type="number" id="Cuotas"
-                    min="1" required
-                    placeholder="Ejemplo: 12">
-            </div>
-
-            <div class="grupo-input">
-                <label for="Observaciones">Observaciones:</label>
-                <textarea id="Observaciones" rows="3"
-                    placeholder="Información adicional del préstamo"></textarea>
-            </div>
-
-            <div class="grupo-botones">
-                <button type="submit">Guardar préstamo</button>
-                <button type="reset">Limpiar</button>
-            </div>
-
-        </form>
-
-        <p id="mensajePrestamo"></p>
-
-        <hr>
-
-        <h2>Préstamos registrados</h2>
-
-        <div class="tabla-contenedor">
-            <table>
-                <thead>
-                    <tr>
-                        <th>Código</th>
-                        <th>Asociado</th>
-                        <th>Valor</th>
-                        <th>Fecha</th>
-                        <th>Cuotas</th>
-                        <th>Saldo pendiente</th>
-                        <th>Estado</th>
-                    </tr>
-                </thead>
-
-                <tbody id="tablaPrestamos"></tbody>
-            </table>
-        </div>
-
-        <div class="grupo-botones">
-            <button type="button"
-                onclick="window.location.href='dashboard.html?rol=admin'">
-                Volver al panel
+    <header class="barra-superior">
+        <h1>CLUB ACERIAS - Gestión de Préstamos</h1>
+        <div class="barra-acciones">
+            <span class="badge-admin">admin</span>
+            <button type="button" id="btnVolverPanel" class="btn-volver-panel" onclick="window.location.href='dashboard.html'">
+                <i class="fa-solid fa-right-from-bracket"></i> Volver al Panel
             </button>
         </div>
+    </header>
 
-    </div>
+    <main class="contenedor-prestamos">
+
+        <!-- TARJETA 1: REGISTRAR PRÉSTAMO -->
+        <section class="tarjeta-modulo">
+            <h2 class="titulo-seccion">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Registrar Préstamo
+            </h2>
+
+            <form id="FormularioPrestamo" class="form-prestamo-grid" novalidate>
+                <div class="grupo-campo">
+                    <label for="Asociado">Asociado</label>
+                    <select id="Asociado" name="idAsociado" required>
+                        <option value="">Seleccione un asociado...</option>
+                    </select>
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="ValorPrestamo">Monto Solicitado ($)</label>
+                    <input type="number" id="ValorPrestamo" name="valorPrestamo"
+                           min="1" max="80000000" step="1000" required
+                           placeholder="Ej. 5000000">
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="Cuotas">Plazo (Meses)</label>
+                    <input type="number" id="Cuotas" name="numeroCuotas"
+                           min="1" max="60" required
+                           placeholder="Ej. 12">
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="Interes">Tasa de Interés Mensual (%)</label>
+                    <input type="number" id="Interes" name="tasaInteres"
+                           min="0" max="100" step="0.1" value="1.5" required
+                           placeholder="1.5">
+                </div>
+
+                <div class="grupo-campo">
+                    <label for="FechaPrestamo">Fecha del Préstamo</label>
+                    <input type="date" id="FechaPrestamo" name="fechaPrestamo" required>
+                </div>
+
+                <div class="grupo-campo" style="grid-column: span 3;">
+                    <label for="Observaciones">Observaciones</label>
+                    <input type="text" id="Observaciones" name="observaciones"
+                           placeholder="Información adicional o destino del préstamo (opcional)">
+                </div>
+
+                <div class="resumen-estimado">
+                    <span>Cuota estimada: <strong id="cuotaEstimada">$ 0</strong></span>
+                    <span>Total estimado a pagar: <strong id="totalEstimado">$ 0</strong></span>
+                </div>
+
+                <div class="acciones-formulario">
+                    <button type="submit" id="btnGuardarPrestamo" class="btn-morado">
+                        <i class="fa-solid fa-check"></i> Guardar Préstamo
+                    </button>
+                    <button type="reset" id="btnLimpiarFormulario" class="btn-lila">
+                        Limpiar
+                    </button>
+                </div>
+            </form>
+
+            <p id="mensajePrestamo" class="mensaje-feedback"></p>
+        </section>
+
+        <!-- TARJETA 2: SOLICITUDES DE PRÉSTAMO -->
+        <section class="tarjeta-modulo">
+            <h2 class="titulo-seccion">
+                <i class="fa-solid fa-inbox"></i> Solicitudes de Préstamo
+            </h2>
+
+            <div class="tabla-envoltura">
+                <table class="tabla-club">
+                    <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Asociado</th>
+                            <th>Monto</th>
+                            <th>Plazo</th>
+                            <th>Tasa</th>
+                            <th>Cuota Est.</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaSolicitudes">
+                        <tr>
+                            <td colspan="8" class="fila-mensaje">Cargando solicitudes...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- TARJETA 3: SEGUIMIENTO DE PRÉSTAMOS -->
+        <section class="tarjeta-modulo">
+            <div class="cabecera-tabla">
+                <h2 class="titulo-seccion">
+                    <i class="fa-solid fa-chart-line"></i> Seguimiento de Préstamos
+                </h2>
+                <div class="barra-filtro">
+                    <input type="text" id="filtroPrestamos" placeholder="Buscar por asociado o código...">
+                    <button type="button" id="btnLimpiarFiltro" class="btn-lila">Limpiar</button>
+                </div>
+            </div>
+
+            <div class="tabla-envoltura">
+                <table class="tabla-club">
+                    <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Asociado</th>
+                            <th>Monto Original</th>
+                            <th>Cuota Mensual</th>
+                            <th>Saldo Pendiente</th>
+                            <th>Cuotas</th>
+                            <th>Fecha</th>
+                            <th>Estado</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tablaPrestamos">
+                        <tr>
+                            <td colspan="8" class="fila-mensaje">Cargando préstamos registrados...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
 
     <script src="../Controlador/Prestamos.js"></script>
-
 </body>
 </html>
