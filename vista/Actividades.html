@@ -33,6 +33,57 @@
 
     <!-- Contenido principal centrado -->
     <main class="container" style="max-width: 960px;">
+      <!-- Tarjetas de resumen -->
+      <section class="row g-3 mb-4" aria-label="Resumen de actividades">
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-lila">
+              <i class="bi bi-calendar-event"></i>
+            </div>
+            <div>
+              <div class="stat-label">Actividades</div>
+              <div class="stat-value" id="totalActividades">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-menta">
+              <i class="bi bi-calendar-check"></i>
+            </div>
+            <div>
+              <div class="stat-label">Próximas</div>
+              <div class="stat-value" id="actividadesProximas">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-amarillo">
+              <i class="bi bi-cash-coin"></i>
+            </div>
+            <div>
+              <div class="stat-label">Total recaudado</div>
+              <div class="stat-value" id="totalRecaudadoResumen">-</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-md-3">
+          <div class="stat-card">
+            <div class="stat-icon stat-icon-azul">
+              <i class="bi bi-check2-circle"></i>
+            </div>
+            <div>
+              <div class="stat-label">Con recaudo</div>
+              <div class="stat-value" id="actividadesConRecaudo">-</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <div class="d-flex justify-content-between align-items-center mb-3 mt-4">
         <p class="mb-0 text-muted">
           Consulta las actividades programadas y su información.

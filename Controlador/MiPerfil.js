@@ -40,6 +40,14 @@ function mostrarEstadoPerfil(texto, tipo = 'info') {
     mensajePerfil.style.color = colores[tipo] || colores.info;
 }
 
+function actualizarNombreBarra(asoc, fallbackNombre = '') {
+    if (!nombreUsuarioBarra) return;
+    const nombreCompleto = `${asoc?.nombres ?? ''} ${asoc?.apellidos ?? ''}`.trim() || fallbackNombre.trim();
+    if (nombreCompleto) {
+        nombreUsuarioBarra.textContent = nombreCompleto;
+    }
+}
+
 function rellenarCampos(asoc) {
     if (!asoc) return;
     if (perfilIdAsociado) perfilIdAsociado.value = asoc.idAsociado ?? '';
@@ -53,10 +61,7 @@ function rellenarCampos(asoc) {
     if (perfilTelefono) perfilTelefono.value = asoc.telefono ?? '';
     if (perfilEmail) perfilEmail.value = asoc.email ?? '';
 
-    if (nombreUsuarioBarra) {
-        const nombreCompleto = `${asoc.nombres ?? ''} ${asoc.apellidos ?? ''}`.trim();
-        if (nombreCompleto) nombreUsuarioBarra.textContent = nombreCompleto;
-    }
+    actualizarNombreBarra(asoc);
 }
 
 function activarEdicion(habilitar) {
@@ -72,6 +77,11 @@ function activarEdicion(habilitar) {
 }
 
 async function cargarMiPerfil() {
+    const nombreGuardado = sessionStorage.getItem('nombres') || localStorage.getItem('nombres') || '';
+    if (nombreGuardado && nombreUsuarioBarra) {
+        nombreUsuarioBarra.textContent = nombreGuardado;
+    }
+
     try {
         const resp = await fetch('../Modelo/GestionarAsociados.php', {
             method: 'GET',
@@ -87,18 +97,28 @@ async function cargarMiPerfil() {
             return;
         }
 
-        if (!resp.ok || !data.success || !Array.isArray(data.asociados) || data.asociados.length === 0) {
+        const lista = Array.isArray(data.asociados)
+            ? data.asociados
+            : (data.asociado ? [data.asociado] : []);
+
+        if (!resp.ok || !data.success || lista.length === 0) {
             mostrarEstadoPerfil(data.mensaje || 'No hay datos personales disponibles.', 'error');
             return;
         }
 
-        const docSesion = sessionStorage.getItem('documento') || localStorage.getItem('documento') || '';
+        const docSesion =
+            data.documentoSesion ||
+            sessionStorage.getItem('documento') ||
+            localStorage.getItem('documento') ||
+            '';
+
         asociadoActual = docSesion
-            ? (data.asociados.find((a) => String(a.documento) === String(docSesion)) || data.asociados[0])
-            : data.asociados[0];
+            ? (lista.find((a) => String(a.documento) === String(docSesion)) || lista[0])
+            : lista[0];
 
         rellenarCampos(asociadoActual);
         activarEdicion(false);
+        mostrarEstadoPerfil('');
     } catch (error) {
         console.error('Error al cargar mi perfil:', error);
         mostrarEstadoPerfil('Error de conexión al consultar tus datos personales.', 'error');

@@ -7,7 +7,9 @@
     --menta-pastel: #dcfce7;
     --menta-texto: #166534;
     --azul-pastel: #e0f2fe;
+    --azul-texto: #0369a1;
     --amarillo-pastel: #fef9c3;
+    --amarillo-texto: #854d0e;
     --rojo-claro-bg: #fee2e2;
     --rojo-claro-hover: #fecaca;
     --rojo-claro-borde: #fca5a5;
@@ -41,6 +43,66 @@ body.bg-white {
     background-color: #ffffff;
     color: var(--lila-oscuro);
     border-color: #ffffff;
+}
+
+/* Tarjetas de resumen superiores */
+.stat-card {
+    background-color: #ffffff;
+    border: 1px solid var(--lila-borde);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.06);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    height: 100%;
+}
+
+.stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.stat-icon-lila {
+    background-color: var(--lila-suave);
+    color: var(--lila-texto);
+}
+
+.stat-icon-menta {
+    background-color: var(--menta-pastel);
+    color: var(--menta-texto);
+}
+
+.stat-icon-amarillo {
+    background-color: var(--amarillo-pastel);
+    color: var(--amarillo-texto);
+}
+
+.stat-icon-azul {
+    background-color: var(--azul-pastel);
+    color: var(--azul-texto);
+}
+
+.stat-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+    margin-bottom: 0.15rem;
+}
+
+.stat-value {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--texto-oscuro);
+    line-height: 1.2;
 }
 
 /* Botón nueva actividad en tono verde pastel suave */

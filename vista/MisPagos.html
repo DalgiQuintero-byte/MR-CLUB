@@ -13,7 +13,7 @@
         <div class="barra-inner">
             <h1 class="titulo-barra">CLUB ACERÍAS - Mis Pagos</h1>
             <div class="barra-derecha">
-                <span class="badge-usuario">Usuario</span>
+                <span class="badge-usuario" id="badgeRolUsuario">Usuario</span>
                 <a href="dashboard.html" class="btn-volver">Volver al Panel</a>
             </div>
         </div>
@@ -24,6 +24,21 @@
             <div class="linea-superior"></div>
             <div class="cuerpo-tarjeta">
                 <h2 class="titulo-seccion"><i class="fa-solid fa-money-bill-wave"></i> Abonos de Mis Préstamos</h2>
+
+                <div class="grid-resumen-pagos" aria-label="Resumen de préstamos y pagos">
+                    <div class="tarjeta-resumen">
+                        <div class="tarjeta-resumen-titulo">Total prestado</div>
+                        <div class="tarjeta-resumen-valor" id="totalPrestadoUsuario">$ 0</div>
+                    </div>
+                    <div class="tarjeta-resumen tarjeta-resumen--abonado">
+                        <div class="tarjeta-resumen-titulo">Total abonado</div>
+                        <div class="tarjeta-resumen-valor" id="totalAbonadoUsuario">$ 0</div>
+                    </div>
+                    <div class="tarjeta-resumen tarjeta-resumen--pendiente">
+                        <div class="tarjeta-resumen-titulo">Saldo pendiente</div>
+                        <div class="tarjeta-resumen-valor" id="saldoPendienteUsuario">$ 0</div>
+                    </div>
+                </div>
 
                 <div class="tabla-contenedor">
                     <table class="tabla-datos">

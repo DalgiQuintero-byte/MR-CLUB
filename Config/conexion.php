@@ -1,6 +1,6 @@
 <?php
 
-class conexion{
+class Conexion{
     private $host = "localhost";
     private $baseDatos = "mr_club";
     private $user = "root";

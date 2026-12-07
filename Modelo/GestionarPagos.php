@@ -1,4 +1,8 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
 header("Content-Type: application/json; charset=utf-8");
 require_once __DIR__ . '/../Config/conexion.php';
 
@@ -38,6 +42,25 @@ try {
     $tablaPagos = resolverTablaPagos($pdo);
 
     if ($metodo === "GET") {
+        $rol = $_SESSION['rol'] ?? 'usuario';
+        $documentoSesion = $_SESSION['documento'] ?? null;
+        $idAsociadoSesion = $_SESSION['idAsociado'] ?? null;
+
+        $where = [];
+        $params = [];
+
+        if ($rol !== 'admin') {
+            if (!empty($idAsociadoSesion)) {
+                $where[] = "p.idAsociado = :idAsociado";
+                $params[':idAsociado'] = $idAsociadoSesion;
+            } elseif (!empty($documentoSesion)) {
+                $where[] = "a.documento = :documento";
+                $params[':documento'] = $documentoSesion;
+            }
+        }
+
+        $sqlWhere = count($where) > 0 ? (" WHERE " . implode(" AND ", $where)) : "";
+
         if ($tablaPagos !== null) {
             $sqlPrestamos = "SELECT 
                                 p.idPrestamo,
@@ -56,6 +79,7 @@ try {
                                 ) AS saldoPendiente
                              FROM prestamos p
                              INNER JOIN asociados a ON p.idAsociado = a.idAsociado
+                             {$sqlWhere}
                              ORDER BY p.idPrestamo DESC";
         } else {
             $sqlPrestamos = "SELECT 
@@ -68,11 +92,12 @@ try {
                                 p.valorPrestamo AS saldoPendiente
                              FROM prestamos p
                              INNER JOIN asociados a ON p.idAsociado = a.idAsociado
+                             {$sqlWhere}
                              ORDER BY p.idPrestamo DESC";
         }
 
         $stmtPrestamos = $pdo->prepare($sqlPrestamos);
-        $stmtPrestamos->execute();
+        $stmtPrestamos->execute($params);
         $prestamos = $stmtPrestamos->fetchAll();
 
         $pagos = [];
@@ -87,16 +112,35 @@ try {
                          FROM `{$tablaPagos}` pg
                          INNER JOIN prestamos p ON pg.idPrestamo = p.idPrestamo
                          INNER JOIN asociados a ON p.idAsociado = a.idAsociado
+                         {$sqlWhere}
                          ORDER BY pg.idPago DESC";
             $stmtPagos = $pdo->prepare($sqlPagos);
-            $stmtPagos->execute();
+            $stmtPagos->execute($params);
             $pagos = $stmtPagos->fetchAll();
+        }
+
+        $totalPrestado = 0;
+        $saldoPendienteTotal = 0;
+        foreach ($prestamos as $pr) {
+            $totalPrestado += (float)($pr['valorPrestamo'] ?? 0);
+            $saldoPendienteTotal += (float)($pr['saldoPendiente'] ?? 0);
+        }
+
+        $totalAbonado = 0;
+        foreach ($pagos as $pg) {
+            $totalAbonado += (float)($pg['valorCuota'] ?? 0);
         }
 
         echo json_encode([
             "success" => true,
+            "rol" => $rol,
             "prestamos" => $prestamos,
-            "pagos" => $pagos
+            "pagos" => $pagos,
+            "resumen" => [
+                "totalPrestado" => $totalPrestado,
+                "totalAbonado" => $totalAbonado,
+                "saldoPendiente" => $saldoPendienteTotal
+            ]
         ]);
         exit;
     }

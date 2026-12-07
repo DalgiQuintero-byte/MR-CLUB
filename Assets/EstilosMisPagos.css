@@ -4,6 +4,10 @@
     --header-border: #6d28d9;
     --soft-purple: #ede9fe;
     --soft-purple-text: #4c1d95;
+    --soft-green: #dcfce7;
+    --soft-green-text: #166534;
+    --soft-yellow: #fef9c3;
+    --soft-yellow-text: #854d0e;
     --soft-blue: #e0f2fe;
     --btn-volver: #fbcfe8;
     --btn-volver-hover: #f9a8d4;
@@ -114,6 +118,51 @@ body {
     margin-bottom: 18px;
 }
 
+.grid-resumen-pagos {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    margin-bottom: 20px;
+}
+
+.tarjeta-resumen {
+    background-color: #faf8ff;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 14px 16px;
+}
+
+.tarjeta-resumen-titulo {
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--text-muted);
+    margin-bottom: 6px;
+}
+
+.tarjeta-resumen-valor {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--soft-purple-text);
+}
+
+.tarjeta-resumen--abonado {
+    background-color: #f4fdf7;
+    border-color: #bbf7d0;
+}
+
+.tarjeta-resumen--abonado .tarjeta-resumen-valor {
+    color: var(--soft-green-text);
+}
+
+.tarjeta-resumen--pendiente {
+    background-color: #fefce8;
+    border-color: #fef08a;
+}
+
+.tarjeta-resumen--pendiente .tarjeta-resumen-valor {
+    color: var(--soft-yellow-text);
+}
+
 .tabla-contenedor {
     width: 100%;
     overflow-x: auto;
@@ -168,4 +217,10 @@ body {
     font-size: 0.88rem;
     font-weight: 600;
     min-height: 18px;
+}
+
+@media (max-width: 768px) {
+    .grid-resumen-pagos {
+        grid-template-columns: 1fr;
+    }
 }
