@@ -1,129 +1,111 @@
-
-// Obtener el formulario
 const formulario = document.getElementById('FormularioRegistro');
-
-// Obtener la tabla y el mensaje
 const tabla = document.getElementById('tablaAsociados');
-const mensaje = document.getElementById('mensaje');
+const mensaje = document.getElementById('MensajeRegistro') || document.getElementById('mensaje');
 
-// Obtener los asociados guardados
 let asociados = JSON.parse(localStorage.getItem('asociados')) || [];
 
+function mostrarMensaje(texto, esError = false) {
+    if (!mensaje) return;
+    mensaje.textContent = texto;
+    mensaje.style.color = esError ? '#b91c1c' : '#15803d';
+}
 
-// GUARDAR ASOCIADO
-formulario.addEventListener('submit', function(e) {
+if (formulario) {
+    formulario.addEventListener('submit', async function (e) {
+        e.preventDefault();
 
-    e.preventDefault();
+        const contrasena = document.getElementById('contrasena').value;
+        const confirmarContrasena = document.getElementById('confirmarContrasena').value;
 
-    // Obtener los datos del formulario
-    const documento = document.getElementById('Documento').value.trim();
+        if (contrasena !== confirmarContrasena) {
+            mostrarMensaje('Las contraseñas no coinciden.', true);
+            return;
+        }
 
-    // Verificar si el documento ya existe
-    const existe = asociados.some(a => a.documento === documento);
+        const generoSeleccionado = document.querySelector('input[name="genero"]:checked');
 
-    if (existe) {
-        mensaje.textContent = 'Este documento ya está registrado.';
-        mensaje.style.color = 'red';
-        return;
-    }
+        const datosRegistro = {
+            documento: document.getElementById('Documento').value.trim(),
+            nombres: document.getElementById('Nombres').value.trim(),
+            apellidos: document.getElementById('apellidos').value.trim(),
+            fechaNacimiento: document.getElementById('FechaNacimiento').value,
+            direccionResidencia: document.getElementById('DireccionResidencia').value.trim(),
+            ciudad: document.getElementById('Ciudad').value,
+            telefono: document.getElementById('Telefono').value.trim(),
+            email: document.getElementById('Email').value.trim(),
+            contrasena: contrasena,
+            genero: generoSeleccionado ? generoSeleccionado.value : ''
+        };
 
-    // Crear objeto del asociado
-    const nuevoAsociado = {
+        try {
+            const respuesta = await fetch('../Modelo/GuardarAsociado.php', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(datosRegistro)
+            });
 
-        documento: documento,
-        nombres: document.getElementById('Nombres').value.trim(),
-        apellidos: document.getElementById('Apellidos').value.trim(),
-        fechaNacimiento: document.getElementById('FechaNacimiento').value,
-        direccion: document.getElementById('Direccion').value.trim(),
-        ciudad: document.getElementById('Ciudad').value,
-        telefono: document.getElementById('Telefono').value.trim(),
-        email: document.getElementById('Email').value.trim(),
-        genero: document.querySelector('input[name="Genero"]:checked').value
+            const data = await respuesta.json();
 
-    };
+            if (!respuesta.ok || !data.success) {
+                mostrarMensaje(data.mensaje || 'No se pudo registrar el asociado.', true);
+                return;
+            }
 
-    // Agregar el asociado
-    asociados.push(nuevoAsociado);
+            mostrarMensaje(data.mensaje || 'Asociado guardado correctamente', false);
+            formulario.reset();
 
-    // Guardar en localStorage
-    localStorage.setItem('asociados', JSON.stringify(asociados));
+            asociados.push({
+                documento: datosRegistro.documento,
+                nombres: datosRegistro.nombres,
+                apellidos: datosRegistro.apellidos,
+                telefono: datosRegistro.telefono,
+                ciudad: datosRegistro.ciudad
+            });
+            localStorage.setItem('asociados', JSON.stringify(asociados));
+            mostrarAsociados();
+        } catch (error) {
+            mostrarMensaje('Error de conexión con el servidor.', true);
+        }
+    });
 
-    mensaje.textContent = '¡Asociado registrado correctamente!';
-    mensaje.style.color = 'green';
+    formulario.addEventListener('reset', function () {
+        mostrarMensaje('', false);
+    });
+}
 
-    // Limpiar formulario
-    formulario.reset();
-
-    // Actualizar tabla
-    mostrarAsociados();
-
-});
-
-
-// MOSTRAR ASOCIADOS
 function mostrarAsociados() {
-
+    if (!tabla) return;
     tabla.innerHTML = '';
 
     asociados.forEach((asociado, indice) => {
-
         const fila = document.createElement('tr');
 
-        const datos = [
-            asociado.documento,
-            asociado.nombres,
-            asociado.apellidos,
-            asociado.telefono,
-            asociado.ciudad
-        ];
-
-        datos.forEach(dato => {
+        [asociado.documento, asociado.nombres, asociado.apellidos, asociado.telefono, asociado.ciudad].forEach(dato => {
             const celda = document.createElement('td');
             celda.textContent = dato;
             fila.appendChild(celda);
         });
 
         const celdaAccion = document.createElement('td');
-
         const botonEliminar = document.createElement('button');
-
         botonEliminar.type = 'button';
         botonEliminar.textContent = 'Eliminar';
-
-        botonEliminar.addEventListener('click', function() {
-            eliminarAsociado(indice);
-        });
+        botonEliminar.addEventListener('click', () => eliminarAsociado(indice));
 
         celdaAccion.appendChild(botonEliminar);
         fila.appendChild(celdaAccion);
-
         tabla.appendChild(fila);
-
     });
-
 }
 
-
-// ELIMINAR ASOCIADO
 function eliminarAsociado(indice) {
-
-    const confirmar = confirm('¿Desea eliminar este asociado?');
-
-    if (confirmar) {
-
-        asociados.splice(indice, 1);
-
-        localStorage.setItem('asociados', JSON.stringify(asociados));
-
-        mostrarAsociados();
-
-        mensaje.textContent = 'Asociado eliminado correctamente.';
-        mensaje.style.color = 'green';
-
-    }
-
+    if (!confirm('¿Desea eliminar este asociado?')) return;
+    asociados.splice(indice, 1);
+    localStorage.setItem('asociados', JSON.stringify(asociados));
+    mostrarAsociados();
+    mostrarMensaje('Asociado eliminado correctamente.', false);
 }
 
-
-// MOSTRAR LOS DATOS AL ABRIR LA PÁGINA
 mostrarAsociados();
