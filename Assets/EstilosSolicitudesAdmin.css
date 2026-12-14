@@ -1,0 +1,83 @@
+.stat-card-solicitudes {
+    cursor: pointer;
+    position: relative;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    border: 1.5px solid #c4b5fd;
+}
+
+.stat-card-solicitudes:hover {
+    transform: translateY(-3px);
+    border-color: #7c3aed;
+    box-shadow: 0 10px 22px rgba(124, 58, 237, 0.14);
+}
+
+.stat-icon-rosa {
+    background-color: #fce7f3;
+    color: #9d174d;
+}
+
+.stat-card-accion-hint {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #7c3aed;
+    margin-top: 0.2rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+}
+
+.badge-solicitud-pendiente {
+    background-color: #fef9c3;
+    color: #854d0e;
+    border: 1px solid #fde047;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0.32rem 0.65rem;
+    font-size: 0.78rem;
+}
+
+.badge-solicitud-aprobado {
+    background-color: #dcfce7;
+    color: #166534;
+    border: 1px solid #86efac;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0.32rem 0.65rem;
+    font-size: 0.78rem;
+}
+
+.badge-solicitud-rechazado {
+    background-color: #fee2e2;
+    color: #b91c1c;
+    border: 1px solid #fca5a5;
+    font-weight: 700;
+    border-radius: 999px;
+    padding: 0.32rem 0.65rem;
+    font-size: 0.78rem;
+}
+
+.btn-aprobar-pastel {
+    background-color: #dcfce7;
+    border: 1px solid #86efac;
+    color: #166534;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn-aprobar-pastel:hover:not(:disabled) {
+    background-color: #bbf7d0;
+    color: #14532d;
+}
+
+.btn-rechazar-pastel {
+    background-color: #fee2e2;
+    border: 1px solid #fca5a5;
+    color: #b91c1c;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn-rechazar-pastel:hover:not(:disabled) {
+    background-color: #fecaca;
+    color: #991b1b;
+}

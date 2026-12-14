@@ -3,21 +3,23 @@ let esAdministrador = false;
 let actividades = [];
 let accionesConfiguradas = false;
 const formularioActividad = document.getElementById("formActividad");
-const modalActividad = new bootstrap.Modal(
-    document.getElementById("modalActividad"),
-);
+const modalActividadEl = document.getElementById("modalActividad");
+const modalActividad = modalActividadEl ? new bootstrap.Modal(modalActividadEl) : null;
 
-document.getElementById("nuevaActividad").addEventListener("click", () => {
-    formularioActividad.reset();
-    document.getElementById("idActividad").value = "";
-    document.getElementById("tituloModalActividad").textContent = "Nueva actividad";
-    document.getElementById("btnGuardar").textContent = "Guardar";
+document.getElementById("nuevaActividad")?.addEventListener("click", () => {
+    formularioActividad?.reset();
+    const inputId = document.getElementById("idActividad");
+    const titulo = document.getElementById("tituloModalActividad");
+    const btnGuardar = document.getElementById("btnGuardar");
+    if (inputId) inputId.value = "";
+    if (titulo) titulo.textContent = "Nueva actividad";
+    if (btnGuardar) btnGuardar.textContent = "Guardar";
 });
 
 async function solicitarApi(metodo, datos) {
     const opciones = {
         method: metodo,
-        headers: { "content-Type": "application/json" },
+        headers: { "Content-Type": "application/json" },
     };
 
     if (datos) {
@@ -29,6 +31,7 @@ async function solicitarApi(metodo, datos) {
 
     if (respuesta.status === 401) {
         window.location.href = "Login.html";
+        return null;
     }
 
     if (!respuesta.ok || !resultado.success) {
@@ -77,11 +80,94 @@ function actualizarResumen() {
     conRecaudoEl.textContent = conRecaudo;
 }
 
+function crearCelda(texto) {
+    const celda = document.createElement("td");
+    celda.textContent = texto ?? "";
+    return celda;
+}
+
+function mostrarActividades() {
+    if (!formularioactividad) return;
+
+    formularioactividad.replaceChildren();
+
+    if (actividades.length === 0) {
+        const fila = document.createElement("tr");
+        const celda = document.createElement("td");
+        celda.colSpan = esAdministrador ? 5 : 4;
+        celda.className = "text-center py-4 text-muted";
+        celda.textContent = "No hay actividades disponibles.";
+        fila.append(celda);
+        formularioactividad.append(fila);
+        return;
+    }
+
+    actividades.forEach((actividad) => {
+        const fila = document.createElement("tr");
+        fila.append(
+            crearCelda(actividad.nombreActividad),
+            crearCelda(actividad.fechaEvento),
+            crearCelda(actividad.municipio),
+            crearCelda(
+                actividad.totalRecaudado === null || actividad.totalRecaudado === undefined
+                    ? "pendiente"
+                    : Number(actividad.totalRecaudado).toLocaleString("es-CO", {
+                          style: "currency",
+                          currency: "COP",
+                      }),
+            ),
+        );
+
+        if (esAdministrador) {
+            const acciones = document.createElement("td");
+            acciones.className = "text-nowrap text-center";
+
+            const botonEditar = document.createElement("button");
+            botonEditar.type = "button";
+            botonEditar.className = "btn btn-sm btn-outline-primary btn-action me-2";
+            botonEditar.title = "Editar";
+            botonEditar.innerHTML = '<i class="bi bi-pencil-square"></i>';
+            botonEditar.addEventListener("click", () => abrirEdicion(actividad));
+
+            const botonEliminar = document.createElement("button");
+            botonEliminar.type = "button";
+            botonEliminar.className = "btn btn-sm btn-outline-danger btn-action me-2";
+            botonEliminar.title = "Eliminar";
+            botonEliminar.innerHTML = '<i class="bi bi-trash3-fill"></i>';
+            botonEliminar.addEventListener("click", () => eliminarActividad(actividad));
+
+            acciones.append(botonEditar, botonEliminar);
+
+            if (window.gestorSolicitudesAdmin && typeof window.gestorSolicitudesAdmin.abrirParaActividad === "function") {
+                const botonSolicitudes = document.createElement("button");
+                botonSolicitudes.type = "button";
+                botonSolicitudes.className = "btn btn-sm btn-outline-success btn-action";
+                botonSolicitudes.title = "Solicitudes de participación";
+                botonSolicitudes.innerHTML = '<i class="bi bi-people-fill"></i>';
+                botonSolicitudes.addEventListener("click", () =>
+                    window.gestorSolicitudesAdmin.abrirParaActividad(actividad),
+                );
+                acciones.append(botonSolicitudes);
+            }
+
+            fila.append(acciones);
+        }
+
+        formularioactividad.append(fila);
+    });
+}
+
 async function cargarActividades() {
     try {
         const resultado = await solicitarApi("GET");
+        if (!resultado) return;
 
-        esAdministrador = resultado.rol === "admin";
+        const rolNormalizado = String(resultado.rol || "").trim().toLowerCase();
+        esAdministrador = rolNormalizado === "admin";
+        if (rolNormalizado) {
+            localStorage.setItem("rol", rolNormalizado);
+        }
+
         configurarAcciones();
 
         actividades = resultado.actividades || [];
@@ -89,68 +175,6 @@ async function cargarActividades() {
         mostrarActividades();
     } catch (error) {
         alert("Error al cargar las actividades: " + error.message);
-    }
-
-    function mostrarActividades() {
-        formularioactividad.replaceChildren();
-
-        if (actividades.length === 0) {
-            const fila = document.createElement("tr");
-            const celda = document.createElement("td");
-            celda.colSpan = esAdministrador ? 5 : 4;
-            celda.className = "text-center py-4 text-muted";
-            celda.textContent = "No hay actividades disponibles.";
-            fila.append(celda);
-            formularioactividad.append(fila);
-            return;
-        }
-
-        actividades.forEach((actividad) => {
-            const fila = document.createElement("tr");
-            fila.append(
-                crearCelda(actividad.nombreActividad),
-                crearCelda(actividad.fechaEvento),
-                crearCelda(actividad.municipio),
-                crearCelda(
-                    actividad.totalRecaudado === null || actividad.totalRecaudado === undefined
-                        ? "pendiente"
-                        : Number(actividad.totalRecaudado).toLocaleString("es-CO", {
-                              style: "currency",
-                              currency: "COP",
-                          }),
-                ),
-            );
-
-            if (esAdministrador) {
-                const acciones = document.createElement("td");
-                acciones.className = "text-nowrap";
-
-                const botonEditar = document.createElement("button");
-                botonEditar.type = "button";
-                botonEditar.className = "btn btn-sm btn-outline-primary btn-action me-2";
-                botonEditar.innerHTML = '<i class="bi bi-pencil-square"></i>';
-                botonEditar.addEventListener("click", () => abrirEdicion(actividad));
-
-                const botonEliminar = document.createElement("button");
-                botonEliminar.type = "button";
-                botonEliminar.className = "btn btn-sm btn-outline-danger btn-action";
-                botonEliminar.innerHTML = '<i class="bi bi-trash3-fill"></i>';
-                botonEliminar.addEventListener("click", () =>
-                    eliminarActividad(actividad),
-                );
-
-                acciones.append(botonEditar, botonEliminar);
-                fila.append(acciones);
-            }
-
-            formularioactividad.append(fila);
-        });
-    }
-
-    function crearCelda(texto) {
-        const celda = document.createElement("td");
-        celda.textContent = texto;
-        return celda;
     }
 }
 
@@ -166,7 +190,7 @@ async function eliminarActividad(actividad) {
     try {
         await solicitarApi("DELETE", { idActividad: actividad.idActividad });
         await cargarActividades();
-        alert("actividad eliminada correctamente");
+        alert("Actividad eliminada correctamente");
     } catch (error) {
         alert(error.message);
     }
@@ -180,27 +204,27 @@ function configurarAcciones() {
     const encabezadoAcciones = document.getElementById("encabezadoAcciones");
 
     if (esAdministrador) {
-        botonNueva.classList.remove("d-none");
-        encabezadoAcciones.classList.remove("d-none");
+        botonNueva?.classList.remove("d-none");
+        encabezadoAcciones?.classList.remove("d-none");
         accionesConfiguradas = true;
     }
 }
 
 function abrirEdicion(actividad) {
-    formularioActividad.reset();
+    formularioActividad?.reset();
     document.getElementById("idActividad").value = actividad.idActividad;
     document.getElementById("nombreActividad").value = actividad.nombreActividad;
     document.getElementById("fecha").value = actividad.fechaEvento;
     document.getElementById("municipio").value = actividad.municipio;
     document.getElementById("totalRecaudado").value = actividad.totalRecaudado ?? "";
 
-    document.getElementById("campoTotalRecaudado").classList.remove("d-none");
+    document.getElementById("campoTotalRecaudado")?.classList.remove("d-none");
     document.getElementById("tituloModalActividad").textContent = "Editar actividad";
     document.getElementById("btnGuardar").textContent = "Guardar cambios";
-    modalActividad.show();
+    modalActividad?.show();
 }
 
-formularioActividad.addEventListener("submit", async (evento) => {
+formularioActividad?.addEventListener("submit", async (evento) => {
     evento.preventDefault();
     const idActividad = document.getElementById("idActividad").value;
 
@@ -218,7 +242,7 @@ formularioActividad.addEventListener("submit", async (evento) => {
 
     try {
         await solicitarApi(idActividad ? "PUT" : "POST", datos);
-        modalActividad.hide();
+        modalActividad?.hide();
         alert(
             idActividad
                 ? "Actividad actualizada correctamente"
@@ -230,4 +254,6 @@ formularioActividad.addEventListener("submit", async (evento) => {
     }
 });
 
-cargarActividades();
+document.addEventListener("DOMContentLoaded", () => {
+    cargarActividades();
+});

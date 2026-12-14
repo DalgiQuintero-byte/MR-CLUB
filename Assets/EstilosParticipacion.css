@@ -1,0 +1,209 @@
+:root {
+    --lila-principal: #7c3aed;
+    --lila-oscuro: #5b21b6;
+    --lila-suave: #ede9fe;
+    --lila-borde: #ddd6fe;
+    --lila-texto: #4c1d95;
+    --menta-pastel: #dcfce7;
+    --menta-borde: #86efac;
+    --menta-texto: #166534;
+    --azul-pastel: #e0f2fe;
+    --azul-borde: #7dd3fc;
+    --azul-texto: #0369a1;
+    --amarillo-pastel: #fef9c3;
+    --amarillo-borde: #fde047;
+    --amarillo-texto: #854d0e;
+    --rojo-pastel: #fee2e2;
+    --rojo-borde: #fca5a5;
+    --rojo-texto: #b91c1c;
+    --gris-pastel: #f3f4f6;
+    --gris-borde: #d1d5db;
+    --gris-texto: #4b5563;
+    --texto-oscuro: #241b35;
+    --texto-suave: #645a7a;
+}
+
+body.bg-participacion {
+    background: linear-gradient(135deg, #f5f0ff 0%, #eefaf5 50%, #f0f7ff 100%);
+    color: var(--texto-oscuro);
+    min-height: 100vh;
+}
+
+.navbar-custom {
+    background: linear-gradient(90deg, #6d28d9 0%, #7c3aed 60%, #8b5cf6 100%);
+    border-bottom: 2px solid var(--lila-borde);
+    box-shadow: 0 4px 14px rgba(109, 40, 217, 0.14);
+}
+
+.navbar-custom .btn-outline-light {
+    background-color: rgba(255, 255, 255, 0.16);
+    border-color: rgba(255, 255, 255, 0.55);
+    color: #ffffff;
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.navbar-custom .btn-outline-light:hover {
+    background-color: #ffffff;
+    color: var(--lila-oscuro);
+    border-color: #ffffff;
+}
+
+.stat-card {
+    background-color: #ffffff;
+    border: 1px solid var(--lila-borde);
+    border-radius: 14px;
+    padding: 1rem 1.1rem;
+    box-shadow: 0 6px 18px rgba(124, 58, 237, 0.06);
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    height: 100%;
+}
+
+.stat-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 11px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    flex-shrink: 0;
+}
+
+.stat-icon-lila {
+    background-color: var(--lila-suave);
+    color: var(--lila-texto);
+}
+
+.stat-icon-amarillo {
+    background-color: var(--amarillo-pastel);
+    color: var(--amarillo-texto);
+}
+
+.stat-icon-menta {
+    background-color: var(--menta-pastel);
+    color: var(--menta-texto);
+}
+
+.stat-icon-azul {
+    background-color: var(--azul-pastel);
+    color: var(--azul-texto);
+}
+
+.stat-label {
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--texto-suave);
+    margin-bottom: 0.15rem;
+}
+
+.stat-value {
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--texto-oscuro);
+    line-height: 1.2;
+}
+
+.card-tabla {
+    border: 1px solid var(--lila-borde);
+    border-radius: 14px;
+    background-color: #ffffff;
+    box-shadow: 0 8px 24px rgba(124, 58, 237, 0.08);
+}
+
+.table thead.thead-lila th {
+    background-color: var(--lila-suave);
+    color: var(--lila-texto);
+    border-bottom: 2px solid var(--lila-borde);
+    font-weight: 700;
+}
+
+.table tbody tr:nth-child(even) {
+    background-color: #faf8ff;
+}
+
+.table-hover tbody tr:hover {
+    background-color: var(--azul-pastel);
+}
+
+.badge-estado {
+    padding: 0.38rem 0.68rem;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.estado-no_inscrito {
+    background-color: var(--gris-pastel);
+    color: var(--gris-texto);
+    border: 1px solid var(--gris-borde);
+}
+
+.estado-pendiente {
+    background-color: var(--amarillo-pastel);
+    color: var(--amarillo-texto);
+    border: 1px solid var(--amarillo-borde);
+}
+
+.estado-aprobado {
+    background-color: var(--menta-pastel);
+    color: var(--menta-texto);
+    border: 1px solid var(--menta-borde);
+}
+
+.estado-rechazado {
+    background-color: var(--rojo-pastel);
+    color: var(--rojo-texto);
+    border: 1px solid var(--rojo-borde);
+}
+
+.btn-inscribirse {
+    background-color: var(--lila-suave);
+    border: 1px solid #c4b5fd;
+    color: var(--lila-texto);
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn-inscribirse:hover {
+    background-color: #ddd6fe;
+    border-color: #a78bfa;
+    color: var(--lila-oscuro);
+}
+
+.btn-cancelar-solicitud {
+    background-color: var(--rojo-pastel);
+    border: 1px solid var(--rojo-borde);
+    color: var(--rojo-texto);
+    font-weight: 600;
+    border-radius: 8px;
+}
+
+.btn-cancelar-solicitud:hover {
+    background-color: #fecaca;
+    color: #991b1b;
+}
+
+.modal-content {
+    border: 1px solid var(--lila-borde);
+    border-radius: 14px;
+    overflow: hidden;
+}
+
+.modal-header {
+    background-color: var(--lila-suave);
+    color: var(--lila-texto);
+    border-bottom: 1px solid var(--lila-borde);
+}
+
+.modal-footer {
+    background-color: #faf8ff;
+    border-top: 1px solid var(--lila-borde);
+}
