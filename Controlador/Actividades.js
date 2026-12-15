@@ -41,6 +41,22 @@ async function solicitarApi(metodo, datos) {
     return resultado;
 }
 
+function obtenerFechaLocalISO() {
+    const ahora = new Date();
+    const yyyy = ahora.getFullYear();
+    const mm = String(ahora.getMonth() + 1).padStart(2, "0");
+    const dd = String(ahora.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+}
+
+function obtenerMontoRecaudado(valor) {
+    if (valor === null || valor === undefined || valor === "") return null;
+    if (typeof valor === "string" && valor.trim().toLowerCase() === "pendiente") return null;
+    const limpio = typeof valor === "string" ? valor.replace(/[^\d.-]/g, "") : valor;
+    const numero = Number(limpio);
+    return Number.isFinite(numero) ? numero : null;
+}
+
 function actualizarResumen() {
     const totalEl = document.getElementById("totalActividades");
     const proximasEl = document.getElementById("actividadesProximas");
@@ -51,33 +67,34 @@ function actualizarResumen() {
         return;
     }
 
-    const hoy = new Date().toISOString().slice(0, 10);
+    const hoy = obtenerFechaLocalISO();
     let proximas = 0;
     let sumaRecaudado = 0;
     let conRecaudo = 0;
 
     actividades.forEach((act) => {
-        if (act.fechaEvento && act.fechaEvento >= hoy) {
+        const fechaAct = String(act.fechaEvento || "").slice(0, 10);
+        if (fechaAct && fechaAct >= hoy) {
             proximas += 1;
         }
 
-        if (act.totalRecaudado !== null && act.totalRecaudado !== undefined && act.totalRecaudado !== "") {
-            const monto = Number(act.totalRecaudado);
-            if (!Number.isNaN(monto)) {
-                sumaRecaudado += monto;
+        const monto = obtenerMontoRecaudado(act.totalRecaudado);
+        if (monto !== null) {
+            sumaRecaudado += monto;
+            if (monto > 0) {
                 conRecaudo += 1;
             }
         }
     });
 
-    totalEl.textContent = actividades.length;
-    proximasEl.textContent = proximas;
+    totalEl.textContent = String(actividades.length);
+    proximasEl.textContent = String(proximas);
     recaudadoEl.textContent = sumaRecaudado.toLocaleString("es-CO", {
         style: "currency",
         currency: "COP",
         maximumFractionDigits: 0,
     });
-    conRecaudoEl.textContent = conRecaudo;
+    conRecaudoEl.textContent = String(conRecaudo);
 }
 
 function crearCelda(texto) {
@@ -86,12 +103,13 @@ function crearCelda(texto) {
     return celda;
 }
 
-function mostrarActividades() {
+function mostrarActividades(listaFiltrada = null) {
     if (!formularioactividad) return;
 
+    const lista = Array.isArray(listaFiltrada) ? listaFiltrada : actividades;
     formularioactividad.replaceChildren();
 
-    if (actividades.length === 0) {
+    if (lista.length === 0) {
         const fila = document.createElement("tr");
         const celda = document.createElement("td");
         celda.colSpan = esAdministrador ? 5 : 4;
@@ -102,18 +120,21 @@ function mostrarActividades() {
         return;
     }
 
-    actividades.forEach((actividad) => {
+    lista.forEach((actividad) => {
         const fila = document.createElement("tr");
+        const monto = obtenerMontoRecaudado(actividad.totalRecaudado);
+
         fila.append(
             crearCelda(actividad.nombreActividad),
             crearCelda(actividad.fechaEvento),
             crearCelda(actividad.municipio),
             crearCelda(
-                actividad.totalRecaudado === null || actividad.totalRecaudado === undefined
+                monto === null
                     ? "pendiente"
-                    : Number(actividad.totalRecaudado).toLocaleString("es-CO", {
+                    : monto.toLocaleString("es-CO", {
                           style: "currency",
                           currency: "COP",
+                          maximumFractionDigits: 0,
                       }),
             ),
         );
@@ -157,20 +178,37 @@ function mostrarActividades() {
     });
 }
 
+function configurarFiltrosTarjetas() {
+    const hoy = obtenerFechaLocalISO();
+
+    document.getElementById("totalActividades")?.closest(".card, .tarjeta, .stat-card, div[class*='card']")?.addEventListener("click", () => {
+        mostrarActividades(actividades);
+    });
+
+    document.getElementById("actividadesProximas")?.closest(".card, .tarjeta, .stat-card, div[class*='card']")?.addEventListener("click", () => {
+        mostrarActividades(actividades.filter((a) => String(a.fechaEvento || "").slice(0, 10) >= hoy));
+    });
+
+    document.getElementById("actividadesConRecaudo")?.closest(".card, .tarjeta, .stat-card, div[class*='card']")?.addEventListener("click", () => {
+        mostrarActividades(actividades.filter((a) => (obtenerMontoRecaudado(a.totalRecaudado) ?? 0) > 0));
+    });
+}
+
 async function cargarActividades() {
     try {
         const resultado = await solicitarApi("GET");
         if (!resultado) return;
 
-        const rolNormalizado = String(resultado.rol || "").trim().toLowerCase();
-        esAdministrador = rolNormalizado === "admin";
+        const rolGuardado = String(localStorage.getItem("rol") || "").trim().toLowerCase();
+        const rolNormalizado = String(resultado.rol || rolGuardado || "").trim().toLowerCase();
+        esAdministrador = rolNormalizado === "admin" || rolNormalizado === "administrador";
         if (rolNormalizado) {
             localStorage.setItem("rol", rolNormalizado);
         }
 
         configurarAcciones();
 
-        actividades = resultado.actividades || [];
+        actividades = Array.isArray(resultado.actividades) ? resultado.actividades : [];
         actualizarResumen();
         mostrarActividades();
     } catch (error) {
@@ -255,5 +293,6 @@ formularioActividad?.addEventListener("submit", async (evento) => {
 });
 
 document.addEventListener("DOMContentLoaded", () => {
+    configurarFiltrosTarjetas();
     cargarActividades();
 });

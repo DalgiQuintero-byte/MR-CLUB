@@ -57,8 +57,6 @@ class GestorSolicitudesAdmin {
     async cargarSolicitudes() {
         try {
             const resp = await fetch(`${this.endpoint}?accion=solicitudes`);
-            const data = await resp.json();
-
             if (resp.status === 403 || resp.status === 401) {
                 if (this.contenedorTarjeta) {
                     this.contenedorTarjeta.classList.add("d-none");
@@ -66,14 +64,19 @@ class GestorSolicitudesAdmin {
                 return;
             }
 
+            const data = await resp.json();
             if (!resp.ok || !data.success) {
                 throw new Error(data.mensaje || "No se pudieron cargar las solicitudes.");
+            }
+
+            if (this.contenedorTarjeta) {
+                this.contenedorTarjeta.classList.remove("d-none");
             }
 
             this.solicitudes = Array.isArray(data.solicitudes) ? data.solicitudes : [];
 
             if (this.contadorEl) {
-                this.contadorEl.textContent = data.totalPendientes ?? 0;
+                this.contadorEl.textContent = String(data.totalPendientes ?? 0);
             }
 
             this.poblarSelectorActividades();
