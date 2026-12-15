@@ -1,37 +1,107 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header("Content-Type: application/json; charset=utf-8");
 require_once __DIR__ . '/../Config/conexion.php';
+
+function resolverTablaPagosPrestamos(PDO $pdo): ?string
+{
+    $candidatas = ['pagos', 'pagos_prestamos', 'pago', 'cuotas', 'pagos_cuotas', 'detalle_pagos'];
+    foreach ($candidatas as $nombre) {
+        $stmt = $pdo->prepare("SHOW TABLES LIKE :tabla");
+        $stmt->execute([':tabla' => $nombre]);
+        if ($stmt->fetch()) {
+            return $nombre;
+        }
+    }
+
+    $sql = "SELECT TABLE_NAME
+            FROM INFORMATION_SCHEMA.COLUMNS
+            WHERE TABLE_SCHEMA = DATABASE()
+              AND COLUMN_NAME IN ('valorCuota', 'fechaPago', 'idPrestamo')
+            GROUP BY TABLE_NAME
+            HAVING COUNT(DISTINCT COLUMN_NAME) = 3
+            LIMIT 1";
+    $stmtCol = $pdo->query($sql);
+    $fila = $stmtCol ? $stmtCol->fetch(PDO::FETCH_ASSOC) : false;
+    if ($fila && !empty($fila['TABLE_NAME'])) {
+        return (string)$fila['TABLE_NAME'];
+    }
+
+    return null;
+}
 
 try {
     $conexionDB = new conexion();
     $pdo = $conexionDB->conectar();
 
     $metodo = $_SERVER["REQUEST_METHOD"];
+    $tablaPagos = resolverTablaPagosPrestamos($pdo);
 
     // LISTAR PRÉSTAMOS Y SOLICITUDES
     if ($metodo === "GET") {
-        $sql = "SELECT 
-                    p.idPrestamo,
-                    p.idAsociado,
-                    a.documento,
-                    CONCAT(a.nombres, ' ', a.apellidos) AS nombreAsociado,
-                    p.valorPrestamo,
-                    p.tasaInteres,
-                    p.numeroCuotas,
-                    p.fechaPrestamo
-                FROM prestamos p
-                INNER JOIN asociados a ON p.idAsociado = a.idAsociado
-                ORDER BY p.idPrestamo DESC";
+        if ($tablaPagos !== null) {
+            $sql = "SELECT
+                        p.idPrestamo,
+                        p.idAsociado,
+                        a.documento,
+                        CONCAT(a.nombres, ' ', a.apellidos) AS nombreAsociado,
+                        p.valorPrestamo,
+                        p.tasaInteres,
+                        p.numeroCuotas,
+                        p.fechaPrestamo,
+                        COALESCE((
+                            SELECT SUM(pg.valorCuota)
+                            FROM `{$tablaPagos}` pg
+                            WHERE pg.idPrestamo = p.idPrestamo
+                        ), 0) AS totalAbonado
+                    FROM prestamos p
+                    INNER JOIN asociados a ON p.idAsociado = a.idAsociado
+                    ORDER BY p.idPrestamo DESC";
+        } else {
+            $sql = "SELECT
+                        p.idPrestamo,
+                        p.idAsociado,
+                        a.documento,
+                        CONCAT(a.nombres, ' ', a.apellidos) AS nombreAsociado,
+                        p.valorPrestamo,
+                        p.tasaInteres,
+                        p.numeroCuotas,
+                        p.fechaPrestamo,
+                        0 AS totalAbonado
+                    FROM prestamos p
+                    INNER JOIN asociados a ON p.idAsociado = a.idAsociado
+                    ORDER BY p.idPrestamo DESC";
+        }
 
         $stmt = $pdo->prepare($sql);
         $stmt->execute();
-        $prestamos = $stmt->fetchAll();
+        $prestamos = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($prestamos as &$pr) {
+            $monto = (float)($pr['valorPrestamo'] ?? 0);
+            $cuotas = max(1, (int)($pr['numeroCuotas'] ?? 1));
+            $tasa = (float)($pr['tasaInteres'] ?? 0);
+            $abonado = (float)($pr['totalAbonado'] ?? 0);
+
+            $totalPagar = round($monto + ($monto * ($tasa / 100) * $cuotas));
+            $saldoPendiente = max(0.0, $totalPagar - $abonado);
+
+            $pr['totalAbonado'] = $abonado;
+            $pr['totalPagar'] = $totalPagar;
+            $pr['saldoPendiente'] = $saldoPendiente;
+            $pr['estadoPrestamo'] = $saldoPendiente <= 0 ? 'Pagado' : 'Activo';
+        }
+        unset($pr);
 
         $solicitudes = [];
         try {
-            $sqlSol = "SELECT 
+            $sqlSol = "SELECT
                             s.idSolicitud,
+                            s.idAsociado,
                             s.fechaSolicitud,
+                            s.fechaRespuesta,
                             s.valorSolicitado,
                             s.numeroCuotas,
                             s.tasaInteres,
@@ -39,12 +109,11 @@ try {
                             CONCAT(a.nombres, ' ', a.apellidos) AS nombreAsociado
                         FROM solicitudes_prestamo s
                         INNER JOIN asociados a ON s.idAsociado = a.idAsociado
-                        ORDER BY s.fechaSolicitud DESC";
+                        ORDER BY s.idSolicitud DESC";
             $stmtSol = $pdo->prepare($sqlSol);
             $stmtSol->execute();
-            $solicitudes = $stmtSol->fetchAll();
+            $solicitudes = $stmtSol->fetchAll(PDO::FETCH_ASSOC);
         } catch (PDOException $eSol) {
-            // Si aún no existe la tabla solicitudes_prestamo, continúa sin bloquear préstamos
             $solicitudes = [];
         }
 
@@ -56,7 +125,7 @@ try {
         exit;
     }
 
-    // GUARDAR PRÉSTAMO (Conserva tus reglas y validaciones)
+    // GUARDAR PRÉSTAMO DIRECTO DEL ADMIN
     if ($metodo === "POST") {
         $json = file_get_contents("php://input");
         $datos = json_decode($json, true);
@@ -99,7 +168,7 @@ try {
             WHERE idAsociado = :id
         ");
         $stmtResumen->execute([':id' => $idAsociado]);
-        $resumen = $stmtResumen->fetch();
+        $resumen = $stmtResumen->fetch(PDO::FETCH_ASSOC);
 
         if ((int)$resumen['totalPrestamos'] >= 3) {
             http_response_code(400);
@@ -117,9 +186,9 @@ try {
             exit;
         }
 
-        $sqlInsert = "INSERT INTO prestamos 
+        $sqlInsert = "INSERT INTO prestamos
             (valorPrestamo, tasaInteres, numeroCuotas, fechaPrestamo, idAsociado)
-            VALUES 
+            VALUES
             (:valorPrestamo, :tasaInteres, :numeroCuotas, :fechaPrestamo, :idAsociado)";
 
         $stmtInsert = $pdo->prepare($sqlInsert);
@@ -149,20 +218,63 @@ try {
     if ($metodo === "PATCH") {
         $datos = json_decode(file_get_contents("php://input"), true);
         $idSolicitud = isset($datos['idSolicitud']) ? (int)$datos['idSolicitud'] : 0;
-        $decision = $datos['decision'] ?? '';
+        $decision = strtolower(trim($datos['decision'] ?? ''));
 
-        if ($idSolicitud <= 0 || !in_array($decision, ['Aprobado', 'Rechazado'], true)) {
+        if ($idSolicitud <= 0 || !in_array($decision, ['aprobar', 'rechazar', 'aprobado', 'rechazado'], true)) {
             http_response_code(400);
             echo json_encode(["success" => false, "mensaje" => "Datos de solicitud inválidos"]);
             exit;
         }
 
-        $stmtUpd = $pdo->prepare("UPDATE solicitudes_prestamo SET estado = :estado WHERE idSolicitud = :id");
-        $stmtUpd->execute([':estado' => $decision, ':id' => $idSolicitud]);
+        $nuevoEstado = in_array($decision, ['aprobar', 'aprobado'], true) ? 'aprobado' : 'rechazado';
+
+        $pdo->beginTransaction();
+
+        $stmtSol = $pdo->prepare("SELECT * FROM solicitudes_prestamo WHERE idSolicitud = :id FOR UPDATE");
+        $stmtSol->execute([':id' => $idSolicitud]);
+        $solicitud = $stmtSol->fetch(PDO::FETCH_ASSOC);
+
+        if (!$solicitud) {
+            $pdo->rollBack();
+            http_response_code(404);
+            echo json_encode(["success" => false, "mensaje" => "La solicitud no existe"]);
+            exit;
+        }
+
+        $estadoActual = strtolower((string)($solicitud['estado'] ?? 'pendiente'));
+        if ($estadoActual !== '' && $estadoActual !== 'pendiente') {
+            $pdo->rollBack();
+            http_response_code(409);
+            echo json_encode(["success" => false, "mensaje" => "Esta solicitud ya fue procesada ({$estadoActual})"]);
+            exit;
+        }
+
+        $stmtUpd = $pdo->prepare("UPDATE solicitudes_prestamo
+                                SET estado = :estado, fechaRespuesta = NOW()
+                                WHERE idSolicitud = :id");
+        $stmtUpd->execute([':estado' => $nuevoEstado, ':id' => $idSolicitud]);
+
+        if ($nuevoEstado === 'aprobado') {
+            $sqlInsPrestamo = "INSERT INTO prestamos
+                                (valorPrestamo, tasaInteres, numeroCuotas, fechaPrestamo, idAsociado)
+                                VALUES
+                                (:valorPrestamo, :tasaInteres, :numeroCuotas, CURDATE(), :idAsociado)";
+            $stmtInsPrestamo = $pdo->prepare($sqlInsPrestamo);
+            $stmtInsPrestamo->execute([
+                ':valorPrestamo' => $solicitud['valorSolicitado'],
+                ':tasaInteres'   => $solicitud['tasaInteres'],
+                ':numeroCuotas'  => $solicitud['numeroCuotas'],
+                ':idAsociado'    => $solicitud['idAsociado']
+            ]);
+        }
+
+        $pdo->commit();
 
         echo json_encode([
             "success" => true,
-            "mensaje" => "Solicitud actualizada a estado: {$decision}"
+            "mensaje" => $nuevoEstado === 'aprobado'
+                ? "Solicitud aprobada y préstamo registrado correctamente."
+                : "Solicitud rechazada."
         ]);
         exit;
     }
@@ -171,9 +283,15 @@ try {
     echo json_encode(["success" => false, "mensaje" => "Método HTTP no permitido"]);
 
 } catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     http_response_code(500);
     echo json_encode(["success" => false, "mensaje" => "Error de base de datos: " . $e->getMessage()]);
 } catch (Exception $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     http_response_code(500);
     echo json_encode(["success" => false, "mensaje" => "Error: " . $e->getMessage()]);
 }

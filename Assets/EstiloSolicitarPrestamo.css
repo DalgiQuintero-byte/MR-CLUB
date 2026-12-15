@@ -1,0 +1,249 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background-color: #f3f5f8;
+    color: #1f2937;
+    min-height: 100vh;
+}
+
+.barra-superior,
+header {
+    background-color: #5b8def;
+    color: #ffffff;
+    padding: 14px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.barra-superior h1,
+header h1 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+}
+
+.btn-volver,
+header a {
+    background-color: #ef4444;
+    color: #ffffff;
+    text-decoration: none;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    transition: background-color 0.2s ease;
+}
+
+.btn-volver:hover,
+header a:hover {
+    background-color: #dc2626;
+}
+
+.contenedor-principal,
+main {
+    max-width: 960px;
+    margin: 28px auto 48px;
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.tarjeta,
+section,
+.card {
+    background-color: #ffffff;
+    border-radius: 10px;
+    border-top: 4px solid #16a34a;
+    padding: 24px 28px;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+}
+
+.tarjeta h2,
+section h2,
+.card h2 {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #14532d;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.subtitulo,
+section > p {
+    font-size: 0.92rem;
+    color: #6b7280;
+    margin-bottom: 20px;
+}
+
+.fila-campos,
+.grid-campos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 18px;
+}
+
+.campo,
+.grupo-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo label,
+.grupo-campo label {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #374151;
+}
+
+.campo input,
+.grupo-campo input,
+.campo select,
+.grupo-campo select {
+    height: 40px;
+    padding: 8px 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    font-size: 0.95rem;
+    color: #111827;
+    background-color: #ffffff;
+}
+
+.campo input:focus,
+.grupo-campo input:focus {
+    outline: none;
+    border-color: #16a34a;
+    box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.15);
+}
+
+.resumen-simulacion,
+.grid-resultados {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    margin-bottom: 20px;
+}
+
+.caja-resultado,
+.resultado-item {
+    background-color: #f8fafc;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+}
+
+.caja-resultado span,
+.resultado-item span {
+    display: block;
+    font-size: 0.85rem;
+    color: #64748b;
+    margin-bottom: 6px;
+}
+
+.caja-resultado strong,
+.resultado-item strong {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #111827;
+}
+
+.btn-solicitar,
+button[type="submit"] {
+    background-color: #94a3b8;
+    color: #ffffff;
+    border: none;
+    border-radius: 6px;
+    padding: 10px 18px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: background-color 0.2s ease;
+}
+
+.btn-solicitar:enabled,
+button[type="submit"]:enabled {
+    background-color: #16a34a;
+}
+
+.btn-solicitar:enabled:hover,
+button[type="submit"]:enabled:hover {
+    background-color: #15803d;
+}
+
+.tabla-contenedor,
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    margin-top: 12px;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+}
+
+thead {
+    background-color: #e5e7eb;
+}
+
+th {
+    text-align: left;
+    padding: 11px 14px;
+    font-weight: 700;
+    color: #1f2937;
+    border-bottom: 2px solid #d1d5db;
+}
+
+td {
+    padding: 12px 14px;
+    border-bottom: 1px solid #e5e7eb;
+    color: #374151;
+}
+
+.badge-pendiente,
+.estado-pendiente {
+    background-color: #fef3c7;
+    color: #92400e;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+.badge-aprobado,
+.estado-aprobado {
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-block;
+}
+
+@media (max-width: 720px) {
+    .fila-campos,
+    .grid-campos,
+    .resumen-simulacion,
+    .grid-resultados {
+        grid-template-columns: 1fr;
+    }
+}

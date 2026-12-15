@@ -120,7 +120,7 @@ body {
 
 .grid-resumen-pagos {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
     margin-bottom: 20px;
 }
@@ -161,6 +161,109 @@ body {
 
 .tarjeta-resumen--pendiente .tarjeta-resumen-valor {
     color: var(--soft-yellow-text);
+}
+
+.tarjeta-resumen--cuotas {
+    background-color: #f0f9ff;
+    border-color: #bae6fd;
+}
+
+.tarjeta-resumen--cuotas .tarjeta-resumen-valor {
+    color: #0369a1;
+}
+
+.panel-abono {
+    background-color: #faf8ff;
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 20px;
+}
+
+.subtitulo-abono {
+    font-size: 0.98rem;
+    font-weight: 700;
+    color: var(--soft-purple-text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.grid-formulario-abono {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    align-items: end;
+}
+
+.campo-abono {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.campo-abono label {
+    font-size: 0.82rem;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.campo-abono select,
+.campo-abono input {
+    height: 38px;
+    padding: 6px 10px;
+    border: 1px solid #d5c7f5;
+    border-radius: 8px;
+    background-color: #ffffff;
+    color: var(--text-main);
+    font-size: 0.9rem;
+}
+
+.acciones-abono {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.btn-abonar {
+    background-color: var(--header-bg);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    padding: 9px 14px;
+    font-size: 0.86rem;
+    font-weight: 700;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.btn-abonar:hover {
+    background-color: var(--header-border);
+}
+
+.btn-pagar-todo {
+    background-color: var(--soft-green);
+    color: var(--soft-green-text);
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    padding: 9px 12px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.btn-pagar-todo:hover {
+    background-color: #bbf7d0;
+}
+
+.info-saldo-prestamo {
+    margin-top: 10px;
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--text-muted);
 }
 
 .tabla-contenedor {
@@ -219,8 +322,18 @@ body {
     min-height: 18px;
 }
 
-@media (max-width: 768px) {
+@media (max-width: 960px) {
     .grid-resumen-pagos {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .grid-formulario-abono {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 560px) {
+    .grid-resumen-pagos,
+    .grid-formulario-abono {
         grid-template-columns: 1fr;
     }
 }

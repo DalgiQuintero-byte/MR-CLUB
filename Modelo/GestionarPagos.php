@@ -17,7 +17,6 @@ function resolverTablaPagos(PDO $pdo): ?string
         }
     }
 
-    // Buscar cualquier tabla que tenga las columnas valorCuota, fechaPago e idPrestamo
     $sql = "SELECT TABLE_NAME
             FROM INFORMATION_SCHEMA.COLUMNS
             WHERE TABLE_SCHEMA = DATABASE()
@@ -26,7 +25,7 @@ function resolverTablaPagos(PDO $pdo): ?string
             HAVING COUNT(DISTINCT COLUMN_NAME) = 3
             LIMIT 1";
     $stmtCol = $pdo->query($sql);
-    $fila = $stmtCol ? $stmtCol->fetch() : false;
+    $fila = $stmtCol ? $stmtCol->fetch(PDO::FETCH_ASSOC) : false;
     if ($fila && !empty($fila['TABLE_NAME'])) {
         return (string)$fila['TABLE_NAME'];
     }
@@ -62,7 +61,7 @@ try {
         $sqlWhere = count($where) > 0 ? (" WHERE " . implode(" AND ", $where)) : "";
 
         if ($tablaPagos !== null) {
-            $sqlPrestamos = "SELECT 
+            $sqlPrestamos = "SELECT
                                 p.idPrestamo,
                                 p.valorPrestamo,
                                 p.numeroCuotas,
@@ -82,7 +81,7 @@ try {
                              {$sqlWhere}
                              ORDER BY p.idPrestamo DESC";
         } else {
-            $sqlPrestamos = "SELECT 
+            $sqlPrestamos = "SELECT
                                 p.idPrestamo,
                                 p.valorPrestamo,
                                 p.numeroCuotas,
@@ -98,11 +97,11 @@ try {
 
         $stmtPrestamos = $pdo->prepare($sqlPrestamos);
         $stmtPrestamos->execute($params);
-        $prestamos = $stmtPrestamos->fetchAll();
+        $prestamos = $stmtPrestamos->fetchAll(PDO::FETCH_ASSOC);
 
         $pagos = [];
         if ($tablaPagos !== null) {
-            $sqlPagos = "SELECT 
+            $sqlPagos = "SELECT
                             pg.idPago,
                             pg.idPrestamo,
                             pg.valorCuota,
@@ -116,17 +115,19 @@ try {
                          ORDER BY pg.idPago DESC";
             $stmtPagos = $pdo->prepare($sqlPagos);
             $stmtPagos->execute($params);
-            $pagos = $stmtPagos->fetchAll();
+            $pagos = $stmtPagos->fetchAll(PDO::FETCH_ASSOC);
         }
 
-        $totalPrestado = 0;
-        $saldoPendienteTotal = 0;
+        $totalPrestado = 0.0;
+        $saldoPendienteTotal = 0.0;
+        $totalCuotas = 0;
         foreach ($prestamos as $pr) {
             $totalPrestado += (float)($pr['valorPrestamo'] ?? 0);
             $saldoPendienteTotal += (float)($pr['saldoPendiente'] ?? 0);
+            $totalCuotas += (int)($pr['numeroCuotas'] ?? 0);
         }
 
-        $totalAbonado = 0;
+        $totalAbonado = 0.0;
         foreach ($pagos as $pg) {
             $totalAbonado += (float)($pg['valorCuota'] ?? 0);
         }
@@ -139,7 +140,8 @@ try {
             "resumen" => [
                 "totalPrestado" => $totalPrestado,
                 "totalAbonado" => $totalAbonado,
-                "saldoPendiente" => $saldoPendienteTotal
+                "saldoPendiente" => $saldoPendienteTotal,
+                "totalCuotas" => $totalCuotas
             ]
         ]);
         exit;
@@ -176,11 +178,14 @@ try {
             exit;
         }
 
+        $pdo->beginTransaction();
+
         $stmtCheck = $pdo->prepare("SELECT idPrestamo, valorPrestamo FROM prestamos WHERE idPrestamo = :id LIMIT 1");
         $stmtCheck->execute([':id' => $idPrestamo]);
-        $prestamoActual = $stmtCheck->fetch();
+        $prestamoActual = $stmtCheck->fetch(PDO::FETCH_ASSOC);
 
         if (!$prestamoActual) {
+            $pdo->rollBack();
             http_response_code(404);
             echo json_encode(["success" => false, "mensaje" => "El préstamo seleccionado no existe."]);
             exit;
@@ -188,10 +193,18 @@ try {
 
         $stmtSuma = $pdo->prepare("SELECT COALESCE(SUM(valorCuota), 0) AS abonado FROM `{$tablaPagos}` WHERE idPrestamo = :id");
         $stmtSuma->execute([':id' => $idPrestamo]);
-        $abonadoActual = (float)($stmtSuma->fetch()['abonado'] ?? 0);
-        $saldoRestante = max(0, (float)$prestamoActual['valorPrestamo'] - $abonadoActual);
+        $abonadoActual = (float)($stmtSuma->fetch(PDO::FETCH_ASSOC)['abonado'] ?? 0);
+        $saldoRestante = max(0.0, (float)$prestamoActual['valorPrestamo'] - $abonadoActual);
+
+        if ($saldoRestante <= 0) {
+            $pdo->rollBack();
+            http_response_code(400);
+            echo json_encode(["success" => false, "mensaje" => "Este préstamo ya no tiene saldo pendiente."]);
+            exit;
+        }
 
         if ($valorCuota > $saldoRestante + 0.01) {
+            $pdo->rollBack();
             http_response_code(400);
             echo json_encode([
                 "success" => false,
@@ -209,22 +222,37 @@ try {
             ':fechaPago'  => $fechaPago
         ]);
 
-        if ($ok) {
-            http_response_code(201);
-            echo json_encode(["success" => true, "mensaje" => "¡Pago registrado correctamente!"]);
-        } else {
+        if (!$ok) {
+            $pdo->rollBack();
             http_response_code(500);
             echo json_encode(["success" => false, "mensaje" => "No se pudo registrar el pago."]);
+            exit;
         }
+
+        $pdo->commit();
+        $nuevoSaldo = max(0.0, $saldoRestante - $valorCuota);
+
+        http_response_code(201);
+        echo json_encode([
+            "success" => true,
+            "mensaje" => "¡Abono registrado correctamente!",
+            "saldoPendiente" => $nuevoSaldo
+        ]);
         exit;
     }
 
     http_response_code(405);
     echo json_encode(["success" => false, "mensaje" => "Método HTTP no permitido."]);
 } catch (PDOException $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     http_response_code(500);
     echo json_encode(["success" => false, "mensaje" => "Error de base de datos: " . $e->getMessage()]);
 } catch (Exception $e) {
+    if (isset($pdo) && $pdo->inTransaction()) {
+        $pdo->rollBack();
+    }
     http_response_code(500);
     echo json_encode(["success" => false, "mensaje" => "Error: " . $e->getMessage()]);
 }
